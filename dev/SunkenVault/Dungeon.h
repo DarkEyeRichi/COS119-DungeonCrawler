@@ -1,0 +1,49 @@
+#pragma once
+
+#include "Enemy.h"
+#include "Room.h"
+
+#include <string>
+#include <vector>
+
+// The whole map: a 2D grid of rooms plus every enemy that lives in it.
+class Dungeon
+{
+public:
+    // Builds the starting layout.
+    Dungeon();
+
+    // Deletes every Enemy that was created with new.
+    ~Dungeon();
+
+    // A copied Dungeon would hold the same Enemy pointers as the original,
+    // and both destructors would try to delete them. Copying is turned off
+    // so that mistake cannot happen.
+    Dungeon(const Dungeon&) = delete;
+    Dungeon& operator=(const Dungeon&) = delete;
+
+    int getRowCount() const;
+    int getColCount() const;
+    int getStartRow() const;
+    int getStartCol() const;
+
+    // True when the position is on the grid (it may still be solid rock).
+    bool isInside(int row, int col) const;
+
+    // Returns a reference so callers change the real room, not a copy.
+    Room& getRoom(int row, int col);
+
+    // Draws the grid and marks where the player is standing.
+    void printMap(int playerRow, int playerCol) const;
+
+private:
+    void buildLayout();
+
+    // Creates an Enemy on the heap, remembers it for cleanup, and returns it.
+    Enemy* createEnemy(const std::string& name, int health, int attackPower);
+
+    std::vector<std::vector<Room>> m_grid;
+    std::vector<Enemy*> m_enemies;
+    int m_startRow;
+    int m_startCol;
+};
