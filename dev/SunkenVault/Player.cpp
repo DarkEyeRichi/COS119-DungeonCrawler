@@ -69,9 +69,45 @@ void Player::takeDamage(int amount)
     }
 }
 
+int Player::heal(int amount)
+{
+    int healthBefore = m_health;
+
+    m_health += amount;
+
+    if (m_health > m_maxHealth)
+    {
+        m_health = m_maxHealth;
+    }
+
+    return m_health - healthBefore;
+}
+
 void Player::addItem(const Item& item)
 {
     m_inventory.push_back(item);
+}
+
+void Player::removeItem(std::size_t index)
+{
+    // Ignore positions that are not in the inventory.
+    if (index < m_inventory.size())
+    {
+        m_inventory.erase(m_inventory.begin() + index);
+    }
+}
+
+bool Player::hasItem(const std::string& itemName) const
+{
+    for (const Item& item : m_inventory)
+    {
+        if (item.getName() == itemName)
+        {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 const std::vector<Item>& Player::getInventory() const

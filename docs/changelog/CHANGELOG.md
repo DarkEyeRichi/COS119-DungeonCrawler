@@ -22,9 +22,34 @@ Progress notes for **Sunken Vault**, a text-based dungeon crawler built as a Vis
 - The `Dungeon` owns every `Enemy`. A `Room` only points at one, so copying a `Dungeon` is turned off to prevent deleting the same enemy twice.
 - No `using namespace std;` anywhere. No `cin.ignore()` or `cin.clear()`.
 
-### Not built yet
+### Not built yet (at the end of Milestone 1)
 
 - Using potions from the inventory.
 - A win condition for reaching the vault.
 - Random damage and more enemy types.
 - Save and Load (planned for Week 4).
+
+## Milestone 2 - Core Development (in progress)
+
+### Added
+
+- **Use item** option in the game menu and in the fight menu. The player picks an item by number, or 0 to cancel.
+  - Potions restore health up to the maximum and are removed from the inventory.
+  - A potion is not wasted when health is already full.
+  - Drinking a potion during a fight takes the turn; cancelling does not.
+  - Weapons and treasure explain why they cannot be used.
+- `Player::heal`, `Player::removeItem` and `Player::hasItem`.
+- **Win condition:** picking up the Vault Crown ends the run with a victory message.
+
+### Changed
+
+- The game menu now has 7 options (Use item is 4, Quit to main menu is 7) and the fight menu has 3 (Attack, Use item, Run).
+- How to Play explains potions and how to win.
+
+### Tested
+
+- Empty inventory, invalid and out-of-range item numbers, cancel, potion at full health, potion below full health, potion during a fight, and winning with the crown. All passed.
+
+### Known issue
+
+- The Sunken Vault can be entered from the Quiet Shrine without fighting the Vault Warden at the Tide Gate.

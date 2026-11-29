@@ -53,6 +53,8 @@ void Game::showHowToPlay() const
     std::cout << "- Move north, south, east or west to explore. Solid rock blocks some paths.\n";
     std::cout << "- Some rooms are guarded. You can attack or run back the way you came.\n";
     std::cout << "- Pick up items you find. A weapon in your inventory raises your attack.\n";
+    std::cout << "- Use item lets you drink a potion to recover health, even during a fight.\n";
+    std::cout << "- Find the Vault Crown at the bottom of the vault to win.\n";
     std::cout << "- Use View map to see where you have been.\n";
     std::cout << "- If your health reaches 0, the run is over.\n";
 
@@ -86,11 +88,12 @@ void Game::playGame()
         std::cout << "1. Move\n";
         std::cout << "2. Look around\n";
         std::cout << "3. Pick up items\n";
-        std::cout << "4. View character\n";
-        std::cout << "5. View map\n";
-        std::cout << "6. Quit to main menu\n";
+        std::cout << "4. Use item\n";
+        std::cout << "5. View character\n";
+        std::cout << "6. View map\n";
+        std::cout << "7. Quit to main menu\n";
 
-        int choice = Input::readInt("What will you do? (1-6): ", 1, 6);
+        int choice = Input::readInt("What will you do? (1-7): ", 1, 7);
 
         switch (choice)
         {
@@ -104,15 +107,27 @@ void Game::playGame()
             pickUpItems(player, currentRoom);
             break;
         case 4:
-            player.printStatus();
+            useItem(player);
             break;
         case 5:
+            player.printStatus();
+            break;
+        case 6:
             dungeon.printMap(player.getRow(), player.getCol());
             break;
         default:
             std::cout << "\nYou leave the vault behind... for now.\n";
             playing = false;
             break;
+        }
+
+        // Win condition: the run ends as soon as the crown is in the inventory.
+        if (player.hasItem("Vault Crown"))
+        {
+            std::cout << "\n*** You lift the Vault Crown out of the black water. ***\n";
+            std::cout << "The vault is yours, " << player.getName() << ". You win!\n";
+            Input::waitForEnter();
+            playing = false;
         }
     }
 
@@ -234,6 +249,68 @@ void Game::pickUpItems(Player& player, Room& room)
     }
 }
 
+bool Game::useItem(Player& player)
+{
+    const std::vector<Item>& inventory = player.getInventory();
+
+    if (inventory.empty())
+    {
+        std::cout << "\nYour inventory is empty.\n";
+        return false;
+    }
+
+    std::cout << "\nWhich item do you want to use?\n";
+
+    for (std::size_t i = 0; i < inventory.size(); ++i)
+    {
+        std::cout << (i + 1) << ". " << inventory[i].getDescription() << "\n";
+    }
+
+    std::cout << "0. Cancel\n";
+
+    int itemCount = static_cast<int>(inventory.size());
+    int choice = Input::readInt("Choose an item (0-" + std::to_string(itemCount) + "): ", 0, itemCount);
+
+    if (choice == 0)
+    {
+        return false;
+    }
+
+    // The menu starts at 1 but the vector starts at 0.
+    std::size_t index = static_cast<std::size_t>(choice - 1);
+
+    // Copy the item before changing the inventory. A reference into the
+    // vector would stop being valid once the item is removed.
+    Item chosen = inventory[index];
+
+    if (chosen.getType() == ItemType::Potion)
+    {
+        if (player.getHealth() == player.getMaxHealth())
+        {
+            std::cout << "\nYou are already at full health, so you keep the " << chosen.getName() << ".\n";
+            return false;
+        }
+
+        int healthRestored = player.heal(chosen.getValue());
+        player.removeItem(index);
+
+        std::cout << "\nYou drink the " << chosen.getName() << " and recover " << healthRestored
+                  << " health. Health: " << player.getHealth() << "/" << player.getMaxHealth() << "\n";
+        return true;
+    }
+
+    if (chosen.getType() == ItemType::Weapon)
+    {
+        std::cout << "\nThe " << chosen.getName() << " is already in your hand. Your best weapon is used automatically.\n";
+    }
+    else
+    {
+        std::cout << "\nThe " << chosen.getName() << " is treasure. It cannot be used.\n";
+    }
+
+    return false;
+}
+
 bool Game::fight(Player& player, Enemy& enemy)
 {
     std::cout << "\n*** The " << enemy.getName() << " attacks! ***\n";
@@ -243,24 +320,40 @@ bool Game::fight(Player& player, Enemy& enemy)
         std::cout << "\nYour health: " << player.getHealth() << "/" << player.getMaxHealth()
                   << "   " << enemy.getName() << " health: " << enemy.getHealth() << "\n";
         std::cout << "1. Attack\n";
-        std::cout << "2. Run back the way you came\n";
+        std::cout << "2. Use item\n";
+        std::cout << "3. Run back the way you came\n";
 
-        int choice = Input::readInt("Choose an action (1-2): ", 1, 2);
+        int choice = Input::readInt("Choose an action (1-3): ", 1, 3);
 
-        if (choice == 2)
+        if (choice == 3)
         {
             std::cout << "\nYou break away from the fight.\n";
             return false;
         }
 
-        int damageDealt = player.getAttackPower();
-        enemy.takeDamage(damageDealt);
-        std::cout << "\nYou hit the " << enemy.getName() << " for " << damageDealt << " damage.\n";
-
-        if (!enemy.isAlive())
+        if (choice == 2)
         {
-            std::cout << "The " << enemy.getName() << " collapses. You won the fight!\n";
-            break;
+            bool drankPotion = useItem(player);
+
+            if (!drankPotion)
+            {
+                // Nothing was used, so the turn is not spent. Show the menu again.
+                continue;
+            }
+
+            // Drinking a potion takes the turn, so the enemy still attacks below.
+        }
+        else
+        {
+            int damageDealt = player.getAttackPower();
+            enemy.takeDamage(damageDealt);
+            std::cout << "\nYou hit the " << enemy.getName() << " for " << damageDealt << " damage.\n";
+
+            if (!enemy.isAlive())
+            {
+                std::cout << "The " << enemy.getName() << " collapses. You won the fight!\n";
+                break;
+            }
         }
 
         int damageTaken = enemy.getAttackPower();

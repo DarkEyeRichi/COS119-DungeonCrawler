@@ -26,7 +26,18 @@ public:
     // Lowers health by the amount given. Health never drops below zero.
     void takeDamage(int amount);
 
+    // Restores health without going above the maximum.
+    // Returns how much health was actually restored.
+    int heal(int amount);
+
     void addItem(const Item& item);
+
+    // Removes the item at this position in the inventory (0 is the first item).
+    void removeItem(std::size_t index);
+
+    // True when an item with this exact name is in the inventory.
+    bool hasItem(const std::string& itemName) const;
+
     const std::vector<Item>& getInventory() const;
 
     // Prints health, attack and everything in the inventory.

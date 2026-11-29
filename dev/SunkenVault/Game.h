@@ -28,6 +28,10 @@ private:
     // Moves every item from the room floor into the player's inventory.
     void pickUpItems(Player& player, Room& room);
 
+    // Lets the player choose an item from the inventory.
+    // Returns true only when a potion was actually drunk.
+    bool useItem(Player& player);
+
     // Turn-based fight. Returns false if the player ran away,
     // true if the fight ended with someone defeated.
     bool fight(Player& player, Enemy& enemy);
