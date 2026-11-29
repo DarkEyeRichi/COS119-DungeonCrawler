@@ -1,0 +1,34 @@
+#pragma once
+
+#include "Dungeon.h"
+#include "Enemy.h"
+#include "Player.h"
+#include "Room.h"
+
+// Runs the menus and connects the Player, Dungeon, Rooms and Enemies.
+class Game
+{
+public:
+    // Shows the main menu until the user chooses to quit.
+    void run();
+
+private:
+    void showTitle() const;
+    void showHowToPlay() const;
+
+    // One full play session, from naming the character to quitting or dying.
+    void playGame();
+
+    // Prints the room text, any enemy standing in it, and items on the floor.
+    void describeRoom(const Room& room) const;
+
+    // Asks for a direction, checks it is allowed, and moves the player.
+    void movePlayer(Player& player, Dungeon& dungeon);
+
+    // Moves every item from the room floor into the player's inventory.
+    void pickUpItems(Player& player, Room& room);
+
+    // Turn-based fight. Returns false if the player ran away,
+    // true if the fight ended with someone defeated.
+    bool fight(Player& player, Enemy& enemy);
+};
