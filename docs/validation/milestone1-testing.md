@@ -63,6 +63,22 @@ Fought all three enemies without picking up the sword.
 | `6` in the game menu | Shows the map (6 used to be Quit) | Pass |
 | `7` in the game menu | Quits to the main menu | Pass |
 
-## Still to add
+## Screenshots
 
-- Screenshots of the build and the running program in `/images` (suggested name: `milestone1-core-structure`).
+Saved in `/images`.
+
+**Successful compilation** (Rebuild, Debug | x64, 0 warnings, 0 errors)
+
+![Build succeeded](../../images/milestone1-core-structure-build.png)
+
+**Program running** (main menu, new game, first room)
+
+![Program running](../../images/milestone1-core-structure-running.png)
+
+**Input validation** (`abc` and `9` rejected, then moving and picking up an item)
+
+![Input validation](../../images/milestone1-core-structure-input-validation.png)
+
+**Combat and map** (fight with the Vault Rat, then View map)
+
+![Combat and map](../../images/milestone1-core-structure-combat.png)
