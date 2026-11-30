@@ -1,0 +1,168 @@
+#include "Dungeon.h"
+
+#include "Item.h"
+
+#include <iostream>
+
+Dungeon::Dungeon()
+    : m_startRow(0), m_startCol(0)
+{
+    buildLayout();
+}
+
+Dungeon::~Dungeon()
+{
+    // Every Enemy was created with new in createEnemy, so each one
+    // must be deleted here to avoid a memory leak.
+    for (Enemy* enemy : m_enemies)
+    {
+        delete enemy;
+    }
+
+    m_enemies.clear();
+}
+
+int Dungeon::getRowCount() const
+{
+    return static_cast<int>(m_grid.size());
+}
+
+int Dungeon::getColCount() const
+{
+    if (m_grid.empty())
+    {
+        return 0;
+    }
+
+    return static_cast<int>(m_grid[0].size());
+}
+
+int Dungeon::getStartRow() const
+{
+    return m_startRow;
+}
+
+int Dungeon::getStartCol() const
+{
+    return m_startCol;
+}
+
+bool Dungeon::isInside(int row, int col) const
+{
+    return row >= 0 && row < getRowCount() && col >= 0 && col < getColCount();
+}
+
+Room& Dungeon::getRoom(int row, int col)
+{
+    return m_grid[row][col];
+}
+
+Enemy* Dungeon::createEnemy(const std::string& name, int health, int attackPower)
+{
+    Enemy* enemy = new Enemy(name, health, attackPower);
+    m_enemies.push_back(enemy);
+    return enemy;
+}
+
+void Dungeon::buildLayout()
+{
+    const int rowCount = 4;
+    const int colCount = 4;
+
+    // Start with a grid where every cell is solid rock,
+    // then carve out the rooms the player can walk through.
+    m_grid = std::vector<std::vector<Room>>(rowCount, std::vector<Room>(colCount));
+
+    // Row 0
+    m_grid[0][0] = Room("Entry Hall", "Cold water drips from the ceiling. The stairs behind you have collapsed.");
+    m_grid[0][1] = Room("Dripping Corridor", "A narrow passage. Something skitters in the dark to the south.");
+    m_grid[0][3] = Room("Flooded Cell", "Ankle-deep water covers the floor of an old prison cell.");
+
+    // Row 1
+    m_grid[1][0] = Room("Old Armory", "Empty weapon racks line the walls. Most of the steel rusted away long ago.");
+    m_grid[1][1] = Room("Guard Post", "An overturned table and a cold brazier. This was a checkpoint once.");
+    m_grid[1][2] = Room("Collapsed Gallery", "Broken pillars lean against each other. You squeeze between them.");
+    m_grid[1][3] = Room("Lantern Room", "A single lantern still burns here with a pale green flame.");
+
+    // Row 2
+    m_grid[2][1] = Room("Bone Pit", "The floor is littered with bones. The air smells of salt and rot.");
+    m_grid[2][3] = Room("Quiet Shrine", "A cracked stone altar stands under a carving of a closed eye.");
+
+    // Row 3
+    m_grid[3][0] = Room("Smuggler's Cache", "Rotten crates are stacked in a dead-end alcove.");
+    m_grid[3][1] = Room("Lower Stair", "Worn steps lead down to the deepest level of the vault.");
+    m_grid[3][2] = Room("Tide Gate", "A huge iron gate hangs half open. Seawater pulses through the bars.");
+    m_grid[3][3] = Room("The Sunken Vault", "Gold glints under black water. You have found the heart of the vault.");
+
+    // Items waiting on the floor
+    m_grid[1][0].addItem(Item("Rusty Sword", ItemType::Weapon, 3));
+    m_grid[0][3].addItem(Item("Small Potion", ItemType::Potion, 10));
+    m_grid[2][3].addItem(Item("Small Potion", ItemType::Potion, 10));
+    m_grid[3][0].addItem(Item("Silver Coins", ItemType::Treasure, 25));
+    m_grid[3][3].addItem(Item("Vault Crown", ItemType::Treasure, 200));
+
+    // Enemies guarding rooms
+    m_grid[1][1].setEnemy(createEnemy("Vault Rat", 8, 2));
+    m_grid[2][1].setEnemy(createEnemy("Drowned Guard", 14, 4));
+    m_grid[3][2].setEnemy(createEnemy("Vault Warden", 22, 5));
+
+    m_startRow = 0;
+    m_startCol = 0;
+}
+
+void Dungeon::printMap(int playerRow, int playerCol) const
+{
+    std::cout << "\n      ";
+    for (int col = 0; col < getColCount(); ++col)
+    {
+        std::cout << col << "   ";
+    }
+    std::cout << "\n";
+
+    for (int row = 0; row < getRowCount(); ++row)
+    {
+        std::cout << "    +";
+        for (int col = 0; col < getColCount(); ++col)
+        {
+            std::cout << "---+";
+        }
+        std::cout << "\n";
+
+        std::cout << "  " << row << " |";
+        for (int col = 0; col < getColCount(); ++col)
+        {
+            const Room& room = m_grid[row][col];
+            char symbol = '?';
+
+            if (row == playerRow && col == playerCol)
+            {
+                symbol = '@';
+            }
+            else if (room.isWall())
+            {
+                symbol = '#';
+            }
+            else if (room.isVisited() && room.hasLivingEnemy())
+            {
+                symbol = 'E';
+            }
+            else if (room.isVisited())
+            {
+                symbol = '.';
+            }
+
+            std::cout << " " << symbol << " |";
+        }
+        std::cout << "\n";
+    }
+
+    std::cout << "    +";
+    for (int col = 0; col < getColCount(); ++col)
+    {
+        std::cout << "---+";
+    }
+    std::cout << "\n";
+
+    std::cout << "  @ = you   . = explored   ? = unexplored   E = enemy seen   # = solid rock\n";
+    std::cout << "  North is up. Row 0 is the top of the map.\n";
+}
