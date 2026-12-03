@@ -21,6 +21,10 @@ private:
     // One full play session, from naming the character to quitting or dying.
     void playGame();
 
+    // Asks the player to confirm before a run is abandoned.
+    // Returns true only when they choose to quit.
+    bool confirmQuit() const;
+
     // Prints the room text, any enemy standing in it, and items on the floor.
     void describeRoom(const Room& room) const;
 

@@ -119,8 +119,11 @@ void Game::playGame()
             dungeon.printMap(player.getRow(), player.getCol());
             break;
         default:
-            std::cout << "\nYou leave the vault behind... for now.\n";
-            playing = false;
+            if (confirmQuit())
+            {
+                std::cout << "\nYou leave the vault behind... for now.\n";
+                playing = false;
+            }
             break;
         }
 
@@ -139,6 +142,18 @@ void Game::playGame()
         std::cout << "\nYou have fallen in the Sunken Vault. Game over.\n";
         Input::waitForEnter();
     }
+}
+
+bool Game::confirmQuit() const
+{
+    // There is no save file yet, so quitting throws the whole run away.
+    // Asking first means one wrong key at the game menu cannot do that.
+    std::cout << "\nQuit to the main menu? Your progress in this run will be lost.\n";
+    std::cout << "1. Yes, quit\n";
+    std::cout << "2. No, keep playing\n";
+
+    int choice = Input::readInt("Choose an option (1-2): ", 1, 2);
+    return choice == 1;
 }
 
 void Game::describeRoom(const Room& room) const
