@@ -35,9 +35,29 @@ Progress notes for **Sunken Vault**, a text-based dungeon crawler built as a Vis
 
 ### Known issue
 
-- The Sunken Vault can be entered from the Quiet Shrine without fighting the Vault Warden at the Tide Gate.
+- The Sunken Vault can be entered from the Quiet Shrine without fighting the Vault Warden at the Tide Gate. (Fixed in Milestone 2.)
 
 ### Not built yet
 
 - Random damage and more enemy types.
 - Save and Load.
+
+## Milestone 2 (Week 2)
+
+### Fixed
+
+- The Sunken Vault could be entered from the Quiet Shrine without fighting the Vault Warden. The Quiet Shrine and its potion moved one cell west (row 2, column 2) and the cell above the vault (row 2, column 3) is now solid rock. The Tide Gate is the only room next to the vault, so the Vault Warden has to be beaten to reach the crown.
+
+### Tested
+
+Built Debug | x64 with 0 errors and 0 warnings, then two scripted runs:
+
+| Where | Input | Expected | Result |
+|---|---|---|---|
+| Lantern Room | Move South (the old shortcut) | "Solid rock blocks the way." | Pass |
+| Quiet Shrine | Move East | "Solid rock blocks the way." | Pass |
+| Quiet Shrine | Pick up items | Small Potion is still there | Pass |
+| Tide Gate | Run from the Vault Warden | Player returns to the Quiet Shrine | Pass |
+| Tide Gate | Beat the Vault Warden, then move East | The Sunken Vault is reached | Pass |
+| The Sunken Vault | Move North | "Solid rock blocks the way." | Pass |
+| The Sunken Vault | Pick up the Vault Crown | Victory message, back to the main menu | Pass |
