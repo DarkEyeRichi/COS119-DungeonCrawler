@@ -85,8 +85,11 @@ void Dungeon::buildLayout()
     m_grid[1][3] = Room("Lantern Room", "A single lantern still burns here with a pale green flame.");
 
     // Row 2
+    // [2][3] is left as solid rock on purpose. It sits right above The Sunken
+    // Vault, so a room there would let the player walk in from the north and
+    // skip the Vault Warden. The only way in is through the Tide Gate.
     m_grid[2][1] = Room("Bone Pit", "The floor is littered with bones. The air smells of salt and rot.");
-    m_grid[2][3] = Room("Quiet Shrine", "A cracked stone altar stands under a carving of a closed eye.");
+    m_grid[2][2] = Room("Quiet Shrine", "A cracked stone altar stands under a carving of a closed eye.");
 
     // Row 3
     m_grid[3][0] = Room("Smuggler's Cache", "Rotten crates are stacked in a dead-end alcove.");
@@ -97,7 +100,7 @@ void Dungeon::buildLayout()
     // Items waiting on the floor
     m_grid[1][0].addItem(Item("Rusty Sword", ItemType::Weapon, 3));
     m_grid[0][3].addItem(Item("Small Potion", ItemType::Potion, 10));
-    m_grid[2][3].addItem(Item("Small Potion", ItemType::Potion, 10));
+    m_grid[2][2].addItem(Item("Small Potion", ItemType::Potion, 10));
     m_grid[3][0].addItem(Item("Silver Coins", ItemType::Treasure, 25));
     m_grid[3][3].addItem(Item("Vault Crown", ItemType::Treasure, 200));
 
