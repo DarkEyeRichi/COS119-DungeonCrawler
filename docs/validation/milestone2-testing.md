@@ -49,3 +49,13 @@ Full play-through run 30 times: pick up the Rusty Sword, beat the Vault Rat, go 
 | Player hits with the sword (attack 7) | Only 6, 7 or 8 | Pass |
 | Vault Warden hits (attack 5) | Only 4, 5 or 6 | Pass |
 | Every run | Victory message, then the program exits normally | Pass (30 of 30) |
+
+## Run 5 - Quit confirmation
+
+| Where | Input | Expected | Result |
+|---|---|---|---|
+| Game menu | `7` | "Quit to the main menu?" with Yes and No | Pass |
+| Confirm prompt | `abc` | "not a whole number", asked again | Pass |
+| Confirm prompt | `3` | "not one of the choices", asked again | Pass |
+| Confirm prompt | `2` (No) | Back in the game, still in the Entry Hall | Pass |
+| Game menu | `7`, then `1` (Yes) | Back to the main menu | Pass |
