@@ -35,4 +35,8 @@ private:
     // Turn-based fight. Returns false if the player ran away,
     // true if the fight ended with someone defeated.
     bool fight(Player& player, Enemy& enemy);
+
+    // Works out the damage for one hit: the attack power give or take 1,
+    // and never less than 1.
+    int rollDamage(int attackPower) const;
 };
