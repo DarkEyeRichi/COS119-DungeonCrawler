@@ -5,6 +5,8 @@
 #include "Player.h"
 #include "Room.h"
 
+#include <string>
+
 // Runs the menus and connects the Player, Dungeon, Rooms and Enemies.
 class Game
 {
@@ -24,6 +26,10 @@ private:
 
     // Asks for a direction, checks it is allowed, and moves the player.
     void movePlayer(Player& player, Dungeon& dungeon);
+
+    // Text shown next to a direction in the Move menu: the room name if the
+    // player has been there, "unexplored" if not, or why the way is blocked.
+    std::string describeExit(const Dungeon& dungeon, int row, int col) const;
 
     // Moves every item from the room floor into the player's inventory.
     void pickUpItems(Player& player, Room& room);

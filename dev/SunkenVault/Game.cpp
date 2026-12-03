@@ -52,6 +52,7 @@ void Game::showHowToPlay() const
     std::cout << "You are exploring a flooded vault one room at a time.\n";
     std::cout << "- Every choice is made by typing the number next to it and pressing Enter.\n";
     std::cout << "- Move north, south, east or west to explore. Solid rock blocks some paths.\n";
+    std::cout << "- The Move menu shows what lies in each direction before you choose.\n";
     std::cout << "- Some rooms are guarded. You can attack or run back the way you came.\n";
     std::cout << "- Every hit does a little more or less damage, so no two fights go the same way.\n";
     std::cout << "- Pick up items you find. A weapon in your inventory raises your attack.\n";
@@ -163,11 +164,15 @@ void Game::describeRoom(const Room& room) const
 
 void Game::movePlayer(Player& player, Dungeon& dungeon)
 {
+    int row = player.getRow();
+    int col = player.getCol();
+
+    // Show what is in each direction so the player is not guessing into walls.
     std::cout << "\nWhich direction?\n";
-    std::cout << "1. North\n";
-    std::cout << "2. South\n";
-    std::cout << "3. East\n";
-    std::cout << "4. West\n";
+    std::cout << "1. North - " << describeExit(dungeon, row - 1, col) << "\n";
+    std::cout << "2. South - " << describeExit(dungeon, row + 1, col) << "\n";
+    std::cout << "3. East  - " << describeExit(dungeon, row, col + 1) << "\n";
+    std::cout << "4. West  - " << describeExit(dungeon, row, col - 1) << "\n";
     std::cout << "5. Stay here\n";
 
     int choice = Input::readInt("Choose a direction (1-5): ", 1, 5);
@@ -177,8 +182,8 @@ void Game::movePlayer(Player& player, Dungeon& dungeon)
         return;
     }
 
-    int newRow = player.getRow();
-    int newCol = player.getCol();
+    int newRow = row;
+    int newCol = col;
 
     if (choice == 1)
     {
@@ -231,6 +236,35 @@ void Game::movePlayer(Player& player, Dungeon& dungeon)
             std::cout << "You retreat to the " << dungeon.getRoom(previousRow, previousCol).getName() << ".\n";
         }
     }
+}
+
+std::string Game::describeExit(const Dungeon& dungeon, int row, int col) const
+{
+    // Check the edge of the map first. getRoom must not be called with a
+    // position that is off the grid.
+    if (!dungeon.isInside(row, col))
+    {
+        return "blocked (outer wall)";
+    }
+
+    const Room& room = dungeon.getRoom(row, col);
+
+    if (room.isWall())
+    {
+        return "blocked (solid rock)";
+    }
+
+    if (!room.isVisited())
+    {
+        return "unexplored";
+    }
+
+    if (room.hasLivingEnemy())
+    {
+        return room.getName() + " (enemy here)";
+    }
+
+    return room.getName();
 }
 
 void Game::pickUpItems(Player& player, Room& room)

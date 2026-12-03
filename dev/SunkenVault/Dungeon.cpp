@@ -57,6 +57,11 @@ Room& Dungeon::getRoom(int row, int col)
     return m_grid[row][col];
 }
 
+const Room& Dungeon::getRoom(int row, int col) const
+{
+    return m_grid[row][col];
+}
+
 Enemy* Dungeon::createEnemy(const std::string& name, int health, int attackPower)
 {
     Enemy* enemy = new Enemy(name, health, attackPower);
