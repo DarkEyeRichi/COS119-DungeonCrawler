@@ -48,16 +48,19 @@ Progress notes for **Sunken Vault**, a text-based dungeon crawler built as a Vis
 
 - The Sunken Vault could be entered from the Quiet Shrine without fighting the Vault Warden. The Quiet Shrine and its potion moved one cell west (row 2, column 2) and the cell above the vault (row 2, column 3) is now solid rock. The Tide Gate is the only room next to the vault, so the Vault Warden has to be beaten to reach the crown.
 
+### Added
+
+- `Random` helper (`Random::range`) built on `std::mt19937`, in its own `.h` and `.cpp` file.
+- **Random damage:** every hit by the player or an enemy does the attack power give or take 1, and never less than 1. Two fights against the same enemy no longer play out the same way.
+- **Move menu shows what is in each direction:** the room name if it has been visited, `unexplored` if not, or why the way is blocked (outer wall or solid rock). A visited room that still has an enemy in it is marked `(enemy here)`.
+- Read-only `Dungeon::getRoom`, used by the Move menu so it can look at a room without being able to change it.
+- How to Play explains both changes.
+
 ### Tested
 
-Built Debug | x64 with 0 errors and 0 warnings, then two scripted runs:
+- See `docs/validation/milestone2-testing.md`.
 
-| Where | Input | Expected | Result |
-|---|---|---|---|
-| Lantern Room | Move South (the old shortcut) | "Solid rock blocks the way." | Pass |
-| Quiet Shrine | Move East | "Solid rock blocks the way." | Pass |
-| Quiet Shrine | Pick up items | Small Potion is still there | Pass |
-| Tide Gate | Run from the Vault Warden | Player returns to the Quiet Shrine | Pass |
-| Tide Gate | Beat the Vault Warden, then move East | The Sunken Vault is reached | Pass |
-| The Sunken Vault | Move North | "Solid rock blocks the way." | Pass |
-| The Sunken Vault | Pick up the Vault Crown | Victory message, back to the main menu | Pass |
+### Not built yet
+
+- More enemy types.
+- Save and Load.

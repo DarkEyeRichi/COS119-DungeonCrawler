@@ -33,6 +33,9 @@ public:
     // Returns a reference so callers change the real room, not a copy.
     Room& getRoom(int row, int col);
 
+    // Read-only version, used when the caller only needs to look at a room.
+    const Room& getRoom(int row, int col) const;
+
     // Draws the grid and marks where the player is standing.
     void printMap(int playerRow, int playerCol) const;
 
