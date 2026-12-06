@@ -58,6 +58,7 @@ void Game::showHowToPlay() const
     std::cout << "- Pick up items you find. A weapon in your inventory raises your attack.\n";
     std::cout << "- Use item lets you drink a potion to recover health, even during a fight.\n";
     std::cout << "- Find the Vault Crown at the bottom of the vault to win.\n";
+    std::cout << "- Treasure you are carrying when the run ends is added up as your score.\n";
     std::cout << "- Use View map to see where you have been.\n";
     std::cout << "- If your health reaches 0, the run is over.\n";
 
@@ -119,8 +120,11 @@ void Game::playGame()
             dungeon.printMap(player.getRow(), player.getCol());
             break;
         default:
-            std::cout << "\nYou leave the vault behind... for now.\n";
-            playing = false;
+            if (confirmQuit())
+            {
+                std::cout << "\nYou leave the vault behind... for now.\n";
+                playing = false;
+            }
             break;
         }
 
@@ -129,6 +133,7 @@ void Game::playGame()
         {
             std::cout << "\n*** You lift the Vault Crown out of the black water. ***\n";
             std::cout << "The vault is yours, " << player.getName() << ". You win!\n";
+            showScore(player);
             Input::waitForEnter();
             playing = false;
         }
@@ -137,8 +142,44 @@ void Game::playGame()
     if (!player.isAlive())
     {
         std::cout << "\nYou have fallen in the Sunken Vault. Game over.\n";
+        showScore(player);
         Input::waitForEnter();
     }
+}
+
+void Game::showScore(const Player& player) const
+{
+    std::cout << "\n--- Final score ---\n";
+
+    bool carryingTreasure = false;
+
+    for (const Item& item : player.getInventory())
+    {
+        if (item.getType() == ItemType::Treasure)
+        {
+            std::cout << "  " << item.getName() << ": " << item.getValue() << " gold\n";
+            carryingTreasure = true;
+        }
+    }
+
+    if (!carryingTreasure)
+    {
+        std::cout << "  No treasure carried.\n";
+    }
+
+    std::cout << "Total: " << player.getTreasureValue() << " gold\n";
+}
+
+bool Game::confirmQuit() const
+{
+    // There is no save file yet, so quitting throws the whole run away.
+    // Asking first means one wrong key at the game menu cannot do that.
+    std::cout << "\nQuit to the main menu? Your progress in this run will be lost.\n";
+    std::cout << "1. Yes, quit\n";
+    std::cout << "2. No, keep playing\n";
+
+    int choice = Input::readInt("Choose an option (1-2): ", 1, 2);
+    return choice == 1;
 }
 
 void Game::describeRoom(const Room& room) const

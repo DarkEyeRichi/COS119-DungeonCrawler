@@ -21,6 +21,14 @@ private:
     // One full play session, from naming the character to quitting or dying.
     void playGame();
 
+    // Asks the player to confirm before a run is abandoned.
+    // Returns true only when they choose to quit.
+    bool confirmQuit() const;
+
+    // Lists the treasure the player ended the run with and the total in gold.
+    // Shown after a win and after a defeat.
+    void showScore(const Player& player) const;
+
     // Prints the room text, any enemy standing in it, and items on the floor.
     void describeRoom(const Room& room) const;
 

@@ -115,6 +115,21 @@ const std::vector<Item>& Player::getInventory() const
     return m_inventory;
 }
 
+int Player::getTreasureValue() const
+{
+    int total = 0;
+
+    for (const Item& item : m_inventory)
+    {
+        if (item.getType() == ItemType::Treasure)
+        {
+            total += item.getValue();
+        }
+    }
+
+    return total;
+}
+
 void Player::printStatus() const
 {
     std::cout << "\n--- " << m_name << " ---\n";
