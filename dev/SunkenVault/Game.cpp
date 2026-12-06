@@ -58,6 +58,7 @@ void Game::showHowToPlay() const
     std::cout << "- Pick up items you find. A weapon in your inventory raises your attack.\n";
     std::cout << "- Use item lets you drink a potion to recover health, even during a fight.\n";
     std::cout << "- Find the Vault Crown at the bottom of the vault to win.\n";
+    std::cout << "- Treasure you are carrying when the run ends is added up as your score.\n";
     std::cout << "- Use View map to see where you have been.\n";
     std::cout << "- If your health reaches 0, the run is over.\n";
 
@@ -132,6 +133,7 @@ void Game::playGame()
         {
             std::cout << "\n*** You lift the Vault Crown out of the black water. ***\n";
             std::cout << "The vault is yours, " << player.getName() << ". You win!\n";
+            showScore(player);
             Input::waitForEnter();
             playing = false;
         }
@@ -140,8 +142,32 @@ void Game::playGame()
     if (!player.isAlive())
     {
         std::cout << "\nYou have fallen in the Sunken Vault. Game over.\n";
+        showScore(player);
         Input::waitForEnter();
     }
+}
+
+void Game::showScore(const Player& player) const
+{
+    std::cout << "\n--- Final score ---\n";
+
+    bool carryingTreasure = false;
+
+    for (const Item& item : player.getInventory())
+    {
+        if (item.getType() == ItemType::Treasure)
+        {
+            std::cout << "  " << item.getName() << ": " << item.getValue() << " gold\n";
+            carryingTreasure = true;
+        }
+    }
+
+    if (!carryingTreasure)
+    {
+        std::cout << "  No treasure carried.\n";
+    }
+
+    std::cout << "Total: " << player.getTreasureValue() << " gold\n";
 }
 
 bool Game::confirmQuit() const

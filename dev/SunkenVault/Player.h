@@ -40,6 +40,10 @@ public:
 
     const std::vector<Item>& getInventory() const;
 
+    // Adds up the gold value of every treasure in the inventory.
+    // Potions and weapons do not count.
+    int getTreasureValue() const;
+
     // Prints health, attack and everything in the inventory.
     void printStatus() const;
 

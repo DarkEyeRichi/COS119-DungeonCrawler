@@ -59,3 +59,13 @@ Full play-through run 30 times: pick up the Rusty Sword, beat the Vault Rat, go 
 | Confirm prompt | `3` | "not one of the choices", asked again | Pass |
 | Confirm prompt | `2` (No) | Back in the game, still in the Entry Hall | Pass |
 | Game menu | `7`, then `1` (Yes) | Back to the main menu | Pass |
+
+## Run 6 - Final score
+
+Added on 2026-12-06 with a new build (0 errors, 0 warnings). Each script was run 20 times.
+
+| Run | Expected | Result |
+|---|---|---|
+| Win carrying only the Vault Crown | Vault Crown listed, Total: 200 gold | Pass (20 of 20) |
+| Win after also picking up the Silver Coins | Both treasures listed, Total: 225 gold | Pass (20 of 20) |
+| Defeat with no treasure | "No treasure carried.", Total: 0 gold | Pass (20 of 20) |

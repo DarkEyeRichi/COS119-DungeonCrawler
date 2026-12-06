@@ -56,6 +56,7 @@ Progress notes for **Sunken Vault**, a text-based dungeon crawler built as a Vis
 - Read-only `Dungeon::getRoom`, used by the Move menu so it can look at a room without being able to change it.
 - How to Play explains both changes.
 - **Quit confirmation:** Quit to main menu asks the player to confirm first, so one wrong key cannot throw away a run. Choosing No goes back to the game with nothing changed.
+- **Final score:** when a run ends in a win or a defeat, the game lists the treasure being carried and adds it up in gold. `Player::getTreasureValue` does the adding and `Game::showScore` prints it.
 
 ### Tested
 
