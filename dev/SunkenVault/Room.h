@@ -11,7 +11,8 @@
 enum class RoomFeature
 {
     None,
-    Shrine
+    Shrine,
+    Trader
 };
 
 // One cell of the dungeon grid. A cell is either a room the player can

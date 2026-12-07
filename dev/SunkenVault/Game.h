@@ -4,6 +4,7 @@
 #include "Enemy.h"
 #include "Player.h"
 #include "Room.h"
+#include "Trader.h"
 
 #include <string>
 
@@ -50,6 +51,13 @@ private:
     // Lets the player pick one blessing: full health, more attack, or the
     // whole map. The shrine only answers once in a run.
     void prayAtShrine(Player& player, Dungeon& dungeon, Room& room);
+
+    // Lets the player swap treasure for the ghost's goods. One treasure pays
+    // for one item and no change is given.
+    void tradeWithGhost(Player& player, Trader& trader, Room& room);
+
+    // What the ghost asks this player for an offer. Smugglers pay less.
+    int getTradePrice(const Player& player, int basePrice) const;
 
     // Asks for a direction, checks it is allowed, and moves the player.
     void movePlayer(Player& player, Dungeon& dungeon);

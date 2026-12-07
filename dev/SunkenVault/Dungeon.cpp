@@ -128,6 +128,13 @@ void Dungeon::buildLayout()
 
     // Rooms with something extra to do in them
     m_grid[2][2].setFeature(RoomFeature::Shrine);
+    m_grid[3][0].setFeature(RoomFeature::Trader);
+
+    // What the smuggler's ghost sells. The number after each item is the
+    // least a treasure has to be worth to pay for it.
+    m_trader.addOffer(Item("Small Potion", ItemType::Potion, 10), 15);
+    m_trader.addOffer(Item("Strong Potion", ItemType::Potion, 20), 25);
+    m_trader.addOffer(Item("Smuggler's Cutlass", ItemType::Weapon, 5), 40);
 
     // Enemies guarding rooms
     m_grid[1][1].setEnemy(createEnemy("Vault Rat", 8, 2));
@@ -136,6 +143,11 @@ void Dungeon::buildLayout()
 
     m_startRow = 0;
     m_startCol = 0;
+}
+
+Trader& Dungeon::getTrader()
+{
+    return m_trader;
 }
 
 void Dungeon::revealAll()

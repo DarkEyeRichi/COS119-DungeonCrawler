@@ -2,6 +2,7 @@
 
 #include "Enemy.h"
 #include "Room.h"
+#include "Trader.h"
 
 #include <string>
 #include <vector>
@@ -36,6 +37,10 @@ public:
     // Read-only version, used when the caller only needs to look at a room.
     const Room& getRoom(int row, int col) const;
 
+    // The smuggler's ghost and what it has for sale. There is one in the
+    // dungeon, in the room that has the Trader feature.
+    Trader& getTrader();
+
     // Marks every room as revealed so the whole map can be seen.
     void revealAll();
 
@@ -50,6 +55,7 @@ private:
 
     std::vector<std::vector<Room>> m_grid;
     std::vector<Enemy*> m_enemies;
+    Trader m_trader;
     int m_startRow;
     int m_startCol;
 };

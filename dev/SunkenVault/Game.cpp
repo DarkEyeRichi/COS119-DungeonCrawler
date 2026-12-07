@@ -65,6 +65,8 @@ void Game::showHowToPlay() const
     std::cout << "- Use View map to see where you have been.\n";
     std::cout << "- Some rooms add an extra choice to the menu. The Quiet Shrine grants one\n";
     std::cout << "  blessing per run: full health, +1 attack, or the whole map.\n";
+    std::cout << "- A ghost in the Smuggler's Cache trades potions and a better weapon for\n";
+    std::cout << "  treasure. Treasure you trade away is not counted in your score.\n";
     std::cout << "- Journal pages are scattered around the vault. Read journal shows the ones\n";
     std::cout << "  you have found. Together they tell how the vault flooded.\n";
     std::cout << "- If your health reaches 0, the run is over.\n";
@@ -183,7 +185,7 @@ Background Game::chooseBackground() const
     std::cout << "\nWho were you before you came down here?\n";
     std::cout << "1. Diver    - tougher: 36 health instead of 30\n";
     std::cout << "2. Guard    - stronger: attack 5 instead of 4\n";
-    std::cout << "3. Smuggler - prepared: starts with a Small Potion\n";
+    std::cout << "3. Smuggler - prepared: starts with a Small Potion and pays less when trading\n";
 
     int choice = Input::readInt("Choose a background (1-3): ", 1, 3);
 
@@ -266,13 +268,36 @@ void Game::describeRoom(const Room& room) const
             std::cout << "The altar feels like it is waiting. You could pray here.\n";
         }
     }
+
+    if (room.getFeature() == RoomFeature::Trader)
+    {
+        if (room.isFeatureUsed())
+        {
+            std::cout << "The smuggler's ghost has nothing left to sell and ignores you.\n";
+        }
+        else
+        {
+            std::cout << "The ghost of a smuggler sits on a crate with a few goods. It looks willing to trade.\n";
+        }
+    }
 }
 
 std::string Game::getRoomActionLabel(const Room& room) const
 {
-    if (room.getFeature() == RoomFeature::Shrine && !room.isFeatureUsed())
+    // A feature that has been used up is not offered again.
+    if (room.isFeatureUsed())
+    {
+        return "";
+    }
+
+    if (room.getFeature() == RoomFeature::Shrine)
     {
         return "Pray at the shrine";
+    }
+
+    if (room.getFeature() == RoomFeature::Trader)
+    {
+        return "Trade with the smuggler's ghost";
     }
 
     return "";
@@ -283,6 +308,126 @@ void Game::useRoomAction(Player& player, Dungeon& dungeon, Room& room)
     if (room.getFeature() == RoomFeature::Shrine)
     {
         prayAtShrine(player, dungeon, room);
+    }
+    else if (room.getFeature() == RoomFeature::Trader)
+    {
+        tradeWithGhost(player, dungeon.getTrader(), room);
+    }
+}
+
+int Game::getTradePrice(const Player& player, int basePrice) const
+{
+    int price = basePrice;
+
+    // The ghost goes easy on its own kind.
+    if (player.getBackground() == Background::Smuggler)
+    {
+        price -= 10;
+    }
+
+    if (price < 5)
+    {
+        price = 5;
+    }
+
+    return price;
+}
+
+void Game::tradeWithGhost(Player& player, Trader& trader, Room& room)
+{
+    std::cout << "\nThe ghost spreads its goods out on a crate.\n";
+    std::cout << "\"Treasure for goods,\" it whispers. \"One piece for one item. No change.\"\n";
+
+    if (player.getBackground() == Background::Smuggler)
+    {
+        std::cout << "It looks you over. \"One of us. I will ask less from you.\"\n";
+    }
+
+    bool trading = true;
+
+    while (trading && trader.hasOffers())
+    {
+        const std::vector<TradeOffer>& offers = trader.getOffers();
+        int offerCount = static_cast<int>(offers.size());
+
+        std::cout << "\nFor sale:\n";
+
+        for (int i = 0; i < offerCount; ++i)
+        {
+            std::cout << (i + 1) << ". " << offers[i].item.getDescription()
+                      << " - for a treasure worth " << getTradePrice(player, offers[i].price) << " gold or more\n";
+        }
+
+        std::cout << "0. Leave\n";
+        std::cout << "You are carrying " << player.getTreasureValue() << " gold in treasure. "
+                  << "Treasure you trade away no longer counts toward your score.\n";
+
+        int choice = Input::readInt("Choose something to buy (0-" + std::to_string(offerCount) + "): ", 0, offerCount);
+
+        if (choice == 0)
+        {
+            trading = false;
+            continue;
+        }
+
+        // The menu starts at 1 but the vector starts at 0.
+        std::size_t offerIndex = static_cast<std::size_t>(choice - 1);
+        int price = getTradePrice(player, offers[offerIndex].price);
+
+        // Collect the inventory positions of every treasure worth enough to pay with.
+        const std::vector<Item>& inventory = player.getInventory();
+        std::vector<std::size_t> payable;
+
+        for (std::size_t i = 0; i < inventory.size(); ++i)
+        {
+            if (inventory[i].getType() == ItemType::Treasure && inventory[i].getValue() >= price)
+            {
+                payable.push_back(i);
+            }
+        }
+
+        if (payable.empty())
+        {
+            std::cout << "\nThe ghost shakes its head. You have no single treasure worth " << price << " gold or more.\n";
+            continue;
+        }
+
+        std::cout << "\nWhich treasure will you hand over?\n";
+
+        for (std::size_t i = 0; i < payable.size(); ++i)
+        {
+            std::cout << (i + 1) << ". " << inventory[payable[i]].getDescription() << "\n";
+        }
+
+        std::cout << "0. Cancel\n";
+
+        int payableCount = static_cast<int>(payable.size());
+        int payChoice = Input::readInt("Choose a treasure (0-" + std::to_string(payableCount) + "): ", 0, payableCount);
+
+        if (payChoice == 0)
+        {
+            continue;
+        }
+
+        std::size_t inventoryIndex = payable[static_cast<std::size_t>(payChoice - 1)];
+
+        // Copy the treasure before removing it, the same way useItem does,
+        // because the reference into the inventory stops being valid.
+        Item payment = inventory[inventoryIndex];
+        Item bought = trader.sell(offerIndex);
+
+        player.removeItem(inventoryIndex);
+        player.addItem(bought);
+
+        std::cout << "\nThe ghost takes the " << payment.getName() << " and slides the "
+                  << bought.getName() << " across the crate.\n";
+        std::cout << "You received: " << bought.getDescription() << "\n";
+    }
+
+    if (!trader.hasOffers())
+    {
+        std::cout << "\nThe ghost has nothing left to sell. It fades back into the crates.\n";
+        room.markFeatureUsed();
     }
 }
 
