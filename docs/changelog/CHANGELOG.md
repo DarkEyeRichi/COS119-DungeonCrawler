@@ -57,6 +57,20 @@ Progress notes for **Sunken Vault**, a text-based dungeon crawler built as a Vis
 - How to Play explains both changes.
 - **Quit confirmation:** Quit to main menu asks the player to confirm first, so one wrong key cannot throw away a run. Choosing No goes back to the game with nothing changed.
 - **Final score:** when a run ends in a win or a defeat, the game lists the treasure being carried and adds it up in gold. `Player::getTreasureValue` does the adding and `Game::showScore` prints it.
+- **Backgrounds:** New Game asks the player to pick Diver (36 health), Guard (attack 5) or Smuggler (starts with a Small Potion and pays less when trading). The menu says what each one changes. `Player` stores the choice in a new `Background` enum.
+- **Hidden stashes and traps:** three rooms hide treasure and two rooms have a trap on their items. `Room` stores hidden items and a trap, and `Dungeon::buildLayout` places them.
+- **Journal:** four journal pages lie around the vault and tell how it flooded. A new `Journal` class keeps track of the pages found and prints them. Pages are a new item type, `Note`, and go into the journal instead of the inventory.
+- **Shrine blessing:** the Quiet Shrine grants one blessing per run: full health, +1 attack, or every room revealed on the map. `Room` has a new `RoomFeature` and a revealed flag, and `Dungeon::revealAll` marks every room.
+- **Smuggler's trade:** a ghost in the Smuggler's Cache sells a Small Potion, a Strong Potion and the Smuggler's Cutlass. The player pays with one treasure worth at least the price and gets no change, so buying lowers the final score. A new `Trader` class holds what is for sale and `Dungeon` owns it.
+- **Run summary, speed bonus and best score:** the end of a run shows the treasure, a bonus of 3 gold for every move under 25 on a win, and the total. Below that is a summary of the background, rooms explored, enemies beaten, moves taken and journal pages found. `Game` keeps the best score of the session and shows it on the main menu.
+
+### Changed
+
+- **Look around searches the room.** It used to only repeat the room text. Now it also finds hidden items and makes traps safe. Picking up items without looking first sets a trap off.
+- **The game menu has more choices.** `7. Read journal` is new. Rooms with something extra to do add an eighth choice, `Pray at the shrine` or `Trade with the smuggler's ghost`, which is only listed while it can be used.
+- **Quit to main menu moved from 7 to 0** so it stays the last choice when the menu grows. It matches `0. Cancel` and `0. Leave` in the other menus.
+- **The map and the Move menu show revealed rooms.** A room revealed by the shrine is drawn as `~` on the map and listed as `(not visited yet)` in the Move menu.
+- **View character shows the background**, and How to Play explains every new feature.
 
 ### Tested
 
@@ -65,4 +79,5 @@ Progress notes for **Sunken Vault**, a text-based dungeon crawler built as a Vis
 ### Not built yet
 
 - More enemy types.
+- Critical hits and misses, and enemies that drop items.
 - Save and Load.
