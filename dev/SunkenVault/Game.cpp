@@ -63,6 +63,8 @@ void Game::showHowToPlay() const
     std::cout << "- Find the Vault Crown at the bottom of the vault to win.\n";
     std::cout << "- Treasure you are carrying when the run ends is added up as your score.\n";
     std::cout << "- Use View map to see where you have been.\n";
+    std::cout << "- Some rooms add an extra choice to the menu. The Quiet Shrine grants one\n";
+    std::cout << "  blessing per run: full health, +1 attack, or the whole map.\n";
     std::cout << "- Journal pages are scattered around the vault. Read journal shows the ones\n";
     std::cout << "  you have found. Together they tell how the vault flooded.\n";
     std::cout << "- If your health reaches 0, the run is over.\n";
@@ -103,9 +105,21 @@ void Game::playGame()
         std::cout << "5. View character\n";
         std::cout << "6. View map\n";
         std::cout << "7. Read journal\n";
+
+        // Some rooms offer one extra action. It is only listed while it can
+        // be used, so the menu never shows a choice that does nothing.
+        std::string roomAction = getRoomActionLabel(currentRoom);
+        int lastChoice = 7;
+
+        if (!roomAction.empty())
+        {
+            std::cout << "8. " << roomAction << "\n";
+            lastChoice = 8;
+        }
+
         std::cout << "0. Quit to main menu\n";
 
-        int choice = Input::readInt("What will you do? (0-7): ", 0, 7);
+        int choice = Input::readInt("What will you do? (0-" + std::to_string(lastChoice) + "): ", 0, lastChoice);
 
         switch (choice)
         {
@@ -129,6 +143,10 @@ void Game::playGame()
             break;
         case 7:
             player.getJournal().print();
+            break;
+        case 8:
+            // readInt only allows 8 when the room has an action to offer.
+            useRoomAction(player, dungeon, currentRoom);
             break;
         default:
             // 0 is the only choice left: quit to the main menu.
@@ -236,6 +254,83 @@ void Game::describeRoom(const Room& room) const
             std::cout << "  - " << item.getDescription() << "\n";
         }
     }
+
+    if (room.getFeature() == RoomFeature::Shrine)
+    {
+        if (room.isFeatureUsed())
+        {
+            std::cout << "The shrine is silent. It has already answered you.\n";
+        }
+        else
+        {
+            std::cout << "The altar feels like it is waiting. You could pray here.\n";
+        }
+    }
+}
+
+std::string Game::getRoomActionLabel(const Room& room) const
+{
+    if (room.getFeature() == RoomFeature::Shrine && !room.isFeatureUsed())
+    {
+        return "Pray at the shrine";
+    }
+
+    return "";
+}
+
+void Game::useRoomAction(Player& player, Dungeon& dungeon, Room& room)
+{
+    if (room.getFeature() == RoomFeature::Shrine)
+    {
+        prayAtShrine(player, dungeon, room);
+    }
+}
+
+void Game::prayAtShrine(Player& player, Dungeon& dungeon, Room& room)
+{
+    std::cout << "\nYou kneel at the altar. The carved eye seems to open a little.\n";
+    std::cout << "The shrine will answer one prayer in this run, and only one.\n";
+    std::cout << "1. Mend my wounds  - restore all health (you have "
+              << player.getHealth() << "/" << player.getMaxHealth() << ")\n";
+    std::cout << "2. Steady my arm   - +1 attack for the rest of the run (you have "
+              << player.getAttackPower() << ")\n";
+    std::cout << "3. Show me the way - reveal every room on the map\n";
+    std::cout << "4. Not yet         - leave and come back later\n";
+
+    int choice = Input::readInt("Choose a blessing (1-4): ", 1, 4);
+
+    if (choice == 4)
+    {
+        std::cout << "\nYou stand up. The shrine keeps waiting.\n";
+        return;
+    }
+
+    if (choice == 1)
+    {
+        if (player.getHealth() == player.getMaxHealth())
+        {
+            // Same rule as potions: a heal is never wasted on full health.
+            std::cout << "\nYou are not hurt, so the shrine keeps its blessing for now.\n";
+            return;
+        }
+
+        int healthRestored = player.heal(player.getMaxHealth());
+        std::cout << "\nWarmth spreads through you. You recover " << healthRestored
+                  << " health. Health: " << player.getHealth() << "/" << player.getMaxHealth() << "\n";
+    }
+    else if (choice == 2)
+    {
+        player.addAttackBonus(1);
+        std::cout << "\nYour grip steadies. Your attack is now " << player.getAttackPower() << ".\n";
+    }
+    else
+    {
+        dungeon.revealAll();
+        std::cout << "\nFor a moment you see the whole vault at once. Every room is now on your map.\n";
+    }
+
+    room.markFeatureUsed();
+    std::cout << "The carved eye closes. The shrine will not answer again.\n";
 }
 
 void Game::lookAround(Room& room)
@@ -365,7 +460,9 @@ std::string Game::describeExit(const Dungeon& dungeon, int row, int col) const
         return "blocked (solid rock)";
     }
 
-    if (!room.isVisited())
+    // isKnown is true for rooms the player has visited and for rooms the
+    // shrine has revealed.
+    if (!room.isKnown())
     {
         return "unexplored";
     }
@@ -373,6 +470,11 @@ std::string Game::describeExit(const Dungeon& dungeon, int row, int col) const
     if (room.hasLivingEnemy())
     {
         return room.getName() + " (enemy here)";
+    }
+
+    if (!room.isVisited())
+    {
+        return room.getName() + " (not visited yet)";
     }
 
     return room.getName();

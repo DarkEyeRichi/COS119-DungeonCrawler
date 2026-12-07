@@ -40,6 +40,17 @@ private:
     // and moves hidden items onto the floor where they can be picked up.
     void lookAround(Room& room);
 
+    // The text for the extra menu choice a room offers, for example
+    // "Pray at the shrine". Empty when the room has nothing to offer.
+    std::string getRoomActionLabel(const Room& room) const;
+
+    // Runs the room's extra action when the player picks it from the menu.
+    void useRoomAction(Player& player, Dungeon& dungeon, Room& room);
+
+    // Lets the player pick one blessing: full health, more attack, or the
+    // whole map. The shrine only answers once in a run.
+    void prayAtShrine(Player& player, Dungeon& dungeon, Room& room);
+
     // Asks for a direction, checks it is allowed, and moves the player.
     void movePlayer(Player& player, Dungeon& dungeon);
 

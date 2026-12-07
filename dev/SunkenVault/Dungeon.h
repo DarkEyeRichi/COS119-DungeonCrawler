@@ -36,6 +36,9 @@ public:
     // Read-only version, used when the caller only needs to look at a room.
     const Room& getRoom(int row, int col) const;
 
+    // Marks every room as revealed so the whole map can be seen.
+    void revealAll();
+
     // Draws the grid and marks where the player is standing.
     void printMap(int playerRow, int playerCol) const;
 

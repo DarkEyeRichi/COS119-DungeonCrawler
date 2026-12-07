@@ -90,6 +90,11 @@ int Player::getAttackPower() const
     return m_baseAttack + bestWeaponBonus;
 }
 
+void Player::addAttackBonus(int amount)
+{
+    m_baseAttack += amount;
+}
+
 void Player::setPosition(int row, int col)
 {
     m_row = row;

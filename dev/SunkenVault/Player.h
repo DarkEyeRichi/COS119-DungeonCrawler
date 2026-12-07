@@ -35,6 +35,9 @@ public:
     // Base attack plus the bonus from the best weapon being carried.
     int getAttackPower() const;
 
+    // Raises the base attack for the rest of the run.
+    void addAttackBonus(int amount);
+
     void setPosition(int row, int col);
 
     // Lowers health by the amount given. Health never drops below zero.

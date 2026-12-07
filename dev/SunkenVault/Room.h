@@ -6,6 +6,14 @@
 #include <string>
 #include <vector>
 
+// Something extra the player can do in a room on top of the usual menu.
+// Most rooms have nothing.
+enum class RoomFeature
+{
+    None,
+    Shrine
+};
+
 // One cell of the dungeon grid. A cell is either a room the player can
 // walk into or solid rock that blocks the way.
 class Room
@@ -22,6 +30,17 @@ public:
     bool isWall() const;
     bool isVisited() const;
     void markVisited();
+
+    // A revealed room shows on the map and in the Move menu even though the
+    // player has not walked into it. isKnown is true for visited or revealed.
+    void reveal();
+    bool isKnown() const;
+
+    // The special thing this room offers, and whether it has been used up.
+    void setFeature(RoomFeature feature);
+    RoomFeature getFeature() const;
+    bool isFeatureUsed() const;
+    void markFeatureUsed();
 
     // The room does not own its enemy. The Dungeon creates and deletes every
     // Enemy; the room only keeps a pointer to the one standing in it.
@@ -64,4 +83,7 @@ private:
     std::string m_trapDescription;
     int m_trapDamage;
     bool m_trapArmed;
+    bool m_revealed;
+    RoomFeature m_feature;
+    bool m_featureUsed;
 };

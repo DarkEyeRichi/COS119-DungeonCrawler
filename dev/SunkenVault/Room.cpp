@@ -2,13 +2,15 @@
 
 Room::Room()
     : m_name("Solid Rock"), m_description(""), m_isWall(true), m_visited(false), m_enemy(nullptr),
-      m_trapDamage(0), m_trapArmed(false)
+      m_trapDamage(0), m_trapArmed(false), m_revealed(false),
+      m_feature(RoomFeature::None), m_featureUsed(false)
 {
 }
 
 Room::Room(const std::string& name, const std::string& description)
     : m_name(name), m_description(description), m_isWall(false), m_visited(false), m_enemy(nullptr),
-      m_trapDamage(0), m_trapArmed(false)
+      m_trapDamage(0), m_trapArmed(false), m_revealed(false),
+      m_feature(RoomFeature::None), m_featureUsed(false)
 {
 }
 
@@ -35,6 +37,36 @@ bool Room::isVisited() const
 void Room::markVisited()
 {
     m_visited = true;
+}
+
+void Room::reveal()
+{
+    m_revealed = true;
+}
+
+bool Room::isKnown() const
+{
+    return m_visited || m_revealed;
+}
+
+void Room::setFeature(RoomFeature feature)
+{
+    m_feature = feature;
+}
+
+RoomFeature Room::getFeature() const
+{
+    return m_feature;
+}
+
+bool Room::isFeatureUsed() const
+{
+    return m_featureUsed;
+}
+
+void Room::markFeatureUsed()
+{
+    m_featureUsed = true;
 }
 
 void Room::setEnemy(Enemy* enemy)

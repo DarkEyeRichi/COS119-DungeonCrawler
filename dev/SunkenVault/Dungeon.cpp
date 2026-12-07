@@ -126,6 +126,9 @@ void Dungeon::buildLayout()
     m_grid[1][0].setTrap("a weapon rack rigged to tip over when the sword is lifted", 3);
     m_grid[3][0].setTrap("a tripwire between the crates, tied to a dart launcher", 6);
 
+    // Rooms with something extra to do in them
+    m_grid[2][2].setFeature(RoomFeature::Shrine);
+
     // Enemies guarding rooms
     m_grid[1][1].setEnemy(createEnemy("Vault Rat", 8, 2));
     m_grid[2][1].setEnemy(createEnemy("Drowned Guard", 14, 4));
@@ -133,6 +136,18 @@ void Dungeon::buildLayout()
 
     m_startRow = 0;
     m_startCol = 0;
+}
+
+void Dungeon::revealAll()
+{
+    // References, so the real rooms in the grid are changed and not copies.
+    for (std::vector<Room>& row : m_grid)
+    {
+        for (Room& room : row)
+        {
+            room.reveal();
+        }
+    }
 }
 
 void Dungeon::printMap(int playerRow, int playerCol) const
@@ -167,13 +182,18 @@ void Dungeon::printMap(int playerRow, int playerCol) const
             {
                 symbol = '#';
             }
-            else if (room.isVisited() && room.hasLivingEnemy())
+            else if (room.isKnown() && room.hasLivingEnemy())
             {
                 symbol = 'E';
             }
             else if (room.isVisited())
             {
                 symbol = '.';
+            }
+            else if (room.isKnown())
+            {
+                // Seen through the shrine's blessing but not walked into yet.
+                symbol = '~';
             }
 
             std::cout << " " << symbol << " |";
@@ -189,5 +209,6 @@ void Dungeon::printMap(int playerRow, int playerCol) const
     std::cout << "\n";
 
     std::cout << "  @ = you   . = explored   ? = unexplored   E = enemy seen   # = solid rock\n";
+    std::cout << "  ~ = revealed by the shrine but not visited yet\n";
     std::cout << "  North is up. Row 0 is the top of the map.\n";
 }
