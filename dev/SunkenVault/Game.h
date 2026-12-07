@@ -36,6 +36,10 @@ private:
     // Prints the room text, any enemy standing in it, and items on the floor.
     void describeRoom(const Room& room) const;
 
+    // Describes the room and then searches it. A search makes any trap safe
+    // and moves hidden items onto the floor where they can be picked up.
+    void lookAround(Room& room);
+
     // Asks for a direction, checks it is allowed, and moves the player.
     void movePlayer(Player& player, Dungeon& dungeon);
 

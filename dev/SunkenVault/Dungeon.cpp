@@ -109,6 +109,17 @@ void Dungeon::buildLayout()
     m_grid[3][0].addItem(Item("Silver Coins", ItemType::Treasure, 25));
     m_grid[3][3].addItem(Item("Vault Crown", ItemType::Treasure, 200));
 
+    // Hidden stashes. These only turn up when the player uses Look around.
+    // None of them are needed to win, they are extra treasure for the score.
+    m_grid[0][3].addHiddenItem(Item("Pearl Necklace", ItemType::Treasure, 30));
+    m_grid[1][2].addHiddenItem(Item("Gold Ring", ItemType::Treasure, 15));
+    m_grid[2][1].addHiddenItem(Item("Jade Idol", ItemType::Treasure, 40));
+
+    // Traps. Each one guards the items in its room and goes off if the
+    // player picks them up without looking around first.
+    m_grid[1][0].setTrap("a weapon rack rigged to tip over when the sword is lifted", 3);
+    m_grid[3][0].setTrap("a tripwire between the crates, tied to a dart launcher", 6);
+
     // Enemies guarding rooms
     m_grid[1][1].setEnemy(createEnemy("Vault Rat", 8, 2));
     m_grid[2][1].setEnemy(createEnemy("Drowned Guard", 14, 4));

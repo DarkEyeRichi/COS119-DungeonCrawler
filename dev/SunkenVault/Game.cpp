@@ -57,6 +57,8 @@ void Game::showHowToPlay() const
     std::cout << "- Some rooms are guarded. You can attack or run back the way you came.\n";
     std::cout << "- Every hit does a little more or less damage, so no two fights go the same way.\n";
     std::cout << "- Pick up items you find. A weapon in your inventory raises your attack.\n";
+    std::cout << "- Look around searches the room. It can find hidden treasure, and it spots\n";
+    std::cout << "  traps before they go off. Grabbing items without looking first is a risk.\n";
     std::cout << "- Use item lets you drink a potion to recover health, even during a fight.\n";
     std::cout << "- Find the Vault Crown at the bottom of the vault to win.\n";
     std::cout << "- Treasure you are carrying when the run ends is added up as your score.\n";
@@ -108,7 +110,7 @@ void Game::playGame()
             movePlayer(player, dungeon);
             break;
         case 2:
-            describeRoom(currentRoom);
+            lookAround(currentRoom);
             break;
         case 3:
             pickUpItems(player, currentRoom);
@@ -229,6 +231,41 @@ void Game::describeRoom(const Room& room) const
     }
 }
 
+void Game::lookAround(Room& room)
+{
+    describeRoom(room);
+
+    bool foundSomething = false;
+
+    if (room.hasArmedTrap())
+    {
+        std::cout << "\nYou look closer and spot a trap: " << room.getTrapDescription() << ".\n";
+        std::cout << "You make it safe before touching anything.\n";
+        room.disarmTrap();
+        foundSomething = true;
+    }
+
+    if (room.hasHiddenItems())
+    {
+        std::vector<Item> found = room.revealHiddenItems();
+
+        std::cout << "\nYou search the room and find something hidden:\n";
+
+        for (const Item& item : found)
+        {
+            std::cout << "  - " << item.getDescription() << "\n";
+        }
+
+        std::cout << "Use Pick up items to take it.\n";
+        foundSomething = true;
+    }
+
+    if (!foundSomething)
+    {
+        std::cout << "\nYou search the room and find nothing hidden.\n";
+    }
+}
+
 void Game::movePlayer(Player& player, Dungeon& dungeon)
 {
     int row = player.getRow();
@@ -340,6 +377,25 @@ void Game::pickUpItems(Player& player, Room& room)
     {
         std::cout << "\nThere is nothing here to pick up.\n";
         return;
+    }
+
+    // Grabbing things without looking around first sets off the room's trap.
+    if (room.hasArmedTrap())
+    {
+        int trapDamage = room.getTrapDamage();
+        player.takeDamage(trapDamage);
+        room.disarmTrap();
+
+        std::cout << "\nA trap goes off as you reach down: " << room.getTrapDescription() << "!\n";
+        std::cout << "You take " << trapDamage << " damage. Health: "
+                  << player.getHealth() << "/" << player.getMaxHealth() << "\n";
+        std::cout << "(Look around before picking things up to spot traps.)\n";
+
+        if (!player.isAlive())
+        {
+            // The items stay where they are. The play loop ends the run.
+            return;
+        }
     }
 
     std::vector<Item> found = room.takeItems();

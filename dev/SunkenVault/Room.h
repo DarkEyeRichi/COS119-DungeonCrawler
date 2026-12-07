@@ -37,6 +37,22 @@ public:
     // Hands every item on the floor to the caller and leaves the room empty.
     std::vector<Item> takeItems();
 
+    // Hidden items are not listed with the room and cannot be picked up
+    // until the player searches the room with Look around.
+    void addHiddenItem(const Item& item);
+    bool hasHiddenItems() const;
+
+    // Moves every hidden item onto the floor and returns what was found.
+    std::vector<Item> revealHiddenItems();
+
+    // A trap goes off when the player grabs the items in the room without
+    // looking first. Searching the room finds it and makes it safe.
+    void setTrap(const std::string& description, int damage);
+    bool hasArmedTrap() const;
+    const std::string& getTrapDescription() const;
+    int getTrapDamage() const;
+    void disarmTrap();
+
 private:
     std::string m_name;
     std::string m_description;
@@ -44,4 +60,8 @@ private:
     bool m_visited;
     Enemy* m_enemy;
     std::vector<Item> m_items;
+    std::vector<Item> m_hiddenItems;
+    std::string m_trapDescription;
+    int m_trapDamage;
+    bool m_trapArmed;
 };
