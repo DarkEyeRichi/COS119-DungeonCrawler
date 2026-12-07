@@ -51,6 +51,7 @@ void Game::showHowToPlay() const
     std::cout << "\n--- How to Play ---\n";
     std::cout << "You are exploring a flooded vault one room at a time.\n";
     std::cout << "- Every choice is made by typing the number next to it and pressing Enter.\n";
+    std::cout << "- A new game starts by picking a background. Each one changes how you start.\n";
     std::cout << "- Move north, south, east or west to explore. Solid rock blocks some paths.\n";
     std::cout << "- The Move menu shows what lies in each direction before you choose.\n";
     std::cout << "- Some rooms are guarded. You can attack or run back the way you came.\n";
@@ -68,8 +69,9 @@ void Game::showHowToPlay() const
 void Game::playGame()
 {
     std::string name = Input::readLine("\nWhat is your name, explorer? ");
+    Background background = chooseBackground();
 
-    Player player(name);
+    Player player(name, background);
     Dungeon dungeon;
 
     player.setPosition(dungeon.getStartRow(), dungeon.getStartCol());
@@ -77,7 +79,8 @@ void Game::playGame()
     Room& startRoom = dungeon.getRoom(player.getRow(), player.getCol());
     startRoom.markVisited();
 
-    std::cout << "\nWelcome, " << player.getName() << ". The way out is gone. The only path is deeper.\n";
+    std::cout << "\nWelcome, " << player.getName() << " the " << player.getBackgroundName()
+              << ". The way out is gone. The only path is deeper.\n";
     describeRoom(startRoom);
 
     bool playing = true;
@@ -145,6 +148,29 @@ void Game::playGame()
         showScore(player);
         Input::waitForEnter();
     }
+}
+
+Background Game::chooseBackground() const
+{
+    // Each line says what the choice changes, so the player is not guessing.
+    std::cout << "\nWho were you before you came down here?\n";
+    std::cout << "1. Diver    - tougher: 36 health instead of 30\n";
+    std::cout << "2. Guard    - stronger: attack 5 instead of 4\n";
+    std::cout << "3. Smuggler - prepared: starts with a Small Potion\n";
+
+    int choice = Input::readInt("Choose a background (1-3): ", 1, 3);
+
+    if (choice == 1)
+    {
+        return Background::Diver;
+    }
+
+    if (choice == 2)
+    {
+        return Background::Guard;
+    }
+
+    return Background::Smuggler;
 }
 
 void Game::showScore(const Player& player) const

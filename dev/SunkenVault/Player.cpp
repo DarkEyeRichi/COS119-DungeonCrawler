@@ -2,14 +2,51 @@
 
 #include <iostream>
 
-Player::Player(const std::string& name)
-    : m_name(name), m_health(30), m_maxHealth(30), m_baseAttack(4), m_row(0), m_col(0)
+Player::Player(const std::string& name, Background background)
+    : m_name(name), m_background(background), m_health(30), m_maxHealth(30), m_baseAttack(4), m_row(0), m_col(0)
 {
+    // Everyone starts from the same numbers, then the background changes one thing.
+    if (background == Background::Diver)
+    {
+        // Divers are used to the cold and the pressure, so they have more health.
+        m_maxHealth = 36;
+        m_health = 36;
+    }
+    else if (background == Background::Guard)
+    {
+        // Guards are trained to fight, so they hit harder.
+        m_baseAttack = 5;
+    }
+    else
+    {
+        // Smugglers always carry something for emergencies.
+        m_inventory.push_back(Item("Small Potion", ItemType::Potion, 10));
+    }
 }
 
 const std::string& Player::getName() const
 {
     return m_name;
+}
+
+Background Player::getBackground() const
+{
+    return m_background;
+}
+
+std::string Player::getBackgroundName() const
+{
+    if (m_background == Background::Diver)
+    {
+        return "Diver";
+    }
+
+    if (m_background == Background::Guard)
+    {
+        return "Guard";
+    }
+
+    return "Smuggler";
 }
 
 int Player::getHealth() const
@@ -132,7 +169,7 @@ int Player::getTreasureValue() const
 
 void Player::printStatus() const
 {
-    std::cout << "\n--- " << m_name << " ---\n";
+    std::cout << "\n--- " << m_name << " the " << getBackgroundName() << " ---\n";
     std::cout << "Health: " << m_health << "/" << m_maxHealth << "\n";
     std::cout << "Attack: " << getAttackPower() << "\n";
     std::cout << "Inventory:\n";

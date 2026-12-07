@@ -5,13 +5,26 @@
 #include <string>
 #include <vector>
 
+// Who the character was before entering the vault. The player picks one
+// at the start of a run and it changes the starting stats.
+enum class Background
+{
+    Diver,
+    Guard,
+    Smuggler
+};
+
 // The character the user controls: health, attack, position and inventory.
 class Player
 {
 public:
-    Player(const std::string& name);
+    Player(const std::string& name, Background background);
 
     const std::string& getName() const;
+    Background getBackground() const;
+
+    // The background as a word for menus, for example "Diver".
+    std::string getBackgroundName() const;
     int getHealth() const;
     int getMaxHealth() const;
     int getRow() const;
@@ -49,6 +62,7 @@ public:
 
 private:
     std::string m_name;
+    Background m_background;
     int m_health;
     int m_maxHealth;
     int m_baseAttack;

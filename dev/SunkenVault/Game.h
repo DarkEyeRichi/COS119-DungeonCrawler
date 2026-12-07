@@ -21,6 +21,10 @@ private:
     // One full play session, from naming the character to quitting or dying.
     void playGame();
 
+    // Shows the three backgrounds with what each one changes and returns
+    // the one the player picks.
+    Background chooseBackground() const;
+
     // Asks the player to confirm before a run is abandoned.
     // Returns true only when they choose to quit.
     bool confirmQuit() const;
