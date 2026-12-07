@@ -63,6 +63,8 @@ void Game::showHowToPlay() const
     std::cout << "- Find the Vault Crown at the bottom of the vault to win.\n";
     std::cout << "- Treasure you are carrying when the run ends is added up as your score.\n";
     std::cout << "- Use View map to see where you have been.\n";
+    std::cout << "- Journal pages are scattered around the vault. Read journal shows the ones\n";
+    std::cout << "  you have found. Together they tell how the vault flooded.\n";
     std::cout << "- If your health reaches 0, the run is over.\n";
 
     Input::waitForEnter();
@@ -100,9 +102,10 @@ void Game::playGame()
         std::cout << "4. Use item\n";
         std::cout << "5. View character\n";
         std::cout << "6. View map\n";
-        std::cout << "7. Quit to main menu\n";
+        std::cout << "7. Read journal\n";
+        std::cout << "0. Quit to main menu\n";
 
-        int choice = Input::readInt("What will you do? (1-7): ", 1, 7);
+        int choice = Input::readInt("What will you do? (0-7): ", 0, 7);
 
         switch (choice)
         {
@@ -124,7 +127,11 @@ void Game::playGame()
         case 6:
             dungeon.printMap(player.getRow(), player.getCol());
             break;
+        case 7:
+            player.getJournal().print();
+            break;
         default:
+            // 0 is the only choice left: quit to the main menu.
             if (confirmQuit())
             {
                 std::cout << "\nYou leave the vault behind... for now.\n";
@@ -403,8 +410,20 @@ void Game::pickUpItems(Player& player, Room& room)
     std::cout << "\n";
     for (const Item& item : found)
     {
-        player.addItem(item);
-        std::cout << "You picked up: " << item.getDescription() << "\n";
+        if (item.getType() == ItemType::Note)
+        {
+            // Pages go into the journal, not the inventory, so they do not
+            // fill up the Use item list. The item value is the page number.
+            player.getJournal().addPage(item.getValue());
+            std::cout << "You picked up: " << item.getName() << ". It goes into your journal ("
+                      << player.getJournal().getPagesFound() << " of "
+                      << player.getJournal().getTotalPages() << " pages).\n";
+        }
+        else
+        {
+            player.addItem(item);
+            std::cout << "You picked up: " << item.getDescription() << "\n";
+        }
     }
 }
 

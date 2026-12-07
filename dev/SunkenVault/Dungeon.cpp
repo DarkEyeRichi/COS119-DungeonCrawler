@@ -109,6 +109,12 @@ void Dungeon::buildLayout()
     m_grid[3][0].addItem(Item("Silver Coins", ItemType::Treasure, 25));
     m_grid[3][3].addItem(Item("Vault Crown", ItemType::Treasure, 200));
 
+    // Journal pages. The item value is the page number.
+    m_grid[0][1].addItem(Item("Journal Page 1", ItemType::Note, 1));
+    m_grid[1][3].addItem(Item("Journal Page 2", ItemType::Note, 2));
+    m_grid[3][1].addItem(Item("Journal Page 3", ItemType::Note, 3));
+    m_grid[2][2].addItem(Item("Journal Page 4", ItemType::Note, 4));
+
     // Hidden stashes. These only turn up when the player uses Look around.
     // None of them are needed to win, they are extra treasure for the score.
     m_grid[0][3].addHiddenItem(Item("Pearl Necklace", ItemType::Treasure, 30));

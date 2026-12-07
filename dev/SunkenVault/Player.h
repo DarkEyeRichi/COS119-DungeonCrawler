@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Item.h"
+#include "Journal.h"
 
 #include <string>
 #include <vector>
@@ -53,6 +54,11 @@ public:
 
     const std::vector<Item>& getInventory() const;
 
+    // The journal pages the player has collected. The first version lets
+    // the game add a page, the second one is for reading only.
+    Journal& getJournal();
+    const Journal& getJournal() const;
+
     // Adds up the gold value of every treasure in the inventory.
     // Potions and weapons do not count.
     int getTreasureValue() const;
@@ -69,4 +75,5 @@ private:
     int m_row;
     int m_col;
     std::vector<Item> m_inventory;
+    Journal m_journal;
 };

@@ -7,7 +7,8 @@ enum class ItemType
 {
     Potion,
     Weapon,
-    Treasure
+    Treasure,
+    Note
 };
 
 // One object the player can pick up and carry.
@@ -28,6 +29,7 @@ private:
     ItemType m_type;
 
     // What the number means depends on the type:
-    // Potion = health restored, Weapon = attack bonus, Treasure = gold value.
+    // Potion = health restored, Weapon = attack bonus, Treasure = gold value,
+    // Note = which journal page it is.
     int m_value;
 };

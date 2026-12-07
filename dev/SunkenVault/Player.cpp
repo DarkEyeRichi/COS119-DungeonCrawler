@@ -152,6 +152,16 @@ const std::vector<Item>& Player::getInventory() const
     return m_inventory;
 }
 
+Journal& Player::getJournal()
+{
+    return m_journal;
+}
+
+const Journal& Player::getJournal() const
+{
+    return m_journal;
+}
+
 int Player::getTreasureValue() const
 {
     int total = 0;
