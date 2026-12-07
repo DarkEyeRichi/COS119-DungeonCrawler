@@ -40,6 +40,11 @@ public:
 
     void setPosition(int row, int col);
 
+    // Counts one step into a new room. The run summary shows the total and
+    // the speed bonus is worked out from it.
+    void countMove();
+    int getMoveCount() const;
+
     // Lowers health by the amount given. Health never drops below zero.
     void takeDamage(int amount);
 
@@ -77,6 +82,7 @@ private:
     int m_baseAttack;
     int m_row;
     int m_col;
+    int m_moveCount;
     std::vector<Item> m_inventory;
     Journal m_journal;
 };

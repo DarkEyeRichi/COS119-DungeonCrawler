@@ -3,7 +3,8 @@
 #include <iostream>
 
 Player::Player(const std::string& name, Background background)
-    : m_name(name), m_background(background), m_health(30), m_maxHealth(30), m_baseAttack(4), m_row(0), m_col(0)
+    : m_name(name), m_background(background), m_health(30), m_maxHealth(30), m_baseAttack(4),
+      m_row(0), m_col(0), m_moveCount(0)
 {
     // Everyone starts from the same numbers, then the background changes one thing.
     if (background == Background::Diver)
@@ -99,6 +100,16 @@ void Player::setPosition(int row, int col)
 {
     m_row = row;
     m_col = col;
+}
+
+void Player::countMove()
+{
+    ++m_moveCount;
+}
+
+int Player::getMoveCount() const
+{
+    return m_moveCount;
 }
 
 void Player::takeDamage(int amount)

@@ -150,6 +150,63 @@ Trader& Dungeon::getTrader()
     return m_trader;
 }
 
+int Dungeon::countRooms() const
+{
+    int count = 0;
+
+    for (const std::vector<Room>& row : m_grid)
+    {
+        for (const Room& room : row)
+        {
+            if (!room.isWall())
+            {
+                ++count;
+            }
+        }
+    }
+
+    return count;
+}
+
+int Dungeon::countVisitedRooms() const
+{
+    int count = 0;
+
+    for (const std::vector<Room>& row : m_grid)
+    {
+        for (const Room& room : row)
+        {
+            // Rooms the shrine revealed do not count. The player has to walk in.
+            if (!room.isWall() && room.isVisited())
+            {
+                ++count;
+            }
+        }
+    }
+
+    return count;
+}
+
+int Dungeon::countEnemies() const
+{
+    return static_cast<int>(m_enemies.size());
+}
+
+int Dungeon::countDefeatedEnemies() const
+{
+    int count = 0;
+
+    for (const Enemy* enemy : m_enemies)
+    {
+        if (!enemy->isAlive())
+        {
+            ++count;
+        }
+    }
+
+    return count;
+}
+
 void Dungeon::revealAll()
 {
     // References, so the real rooms in the grid are changed and not copies.

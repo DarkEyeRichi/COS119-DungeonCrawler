@@ -30,9 +30,13 @@ private:
     // Returns true only when they choose to quit.
     bool confirmQuit() const;
 
-    // Lists the treasure the player ended the run with and the total in gold.
-    // Shown after a win and after a defeat.
-    void showScore(const Player& player) const;
+    // Lists the treasure the player ended the run with, adds the speed bonus
+    // for a win, and prints the run summary. Shown after a win and after a
+    // defeat. Returns the final score.
+    int showScore(const Player& player, const Dungeon& dungeon, bool won) const;
+
+    // Compares a finished run with the best one so far and remembers the higher score.
+    void recordScore(int score);
 
     // Prints the room text, any enemy standing in it, and items on the floor.
     void describeRoom(const Room& room) const;
@@ -80,4 +84,10 @@ private:
     // Works out the damage for one hit: the attack power give or take 1,
     // and never less than 1.
     int rollDamage(int attackPower) const;
+
+    // The best score since the program started. A Game object lives for the
+    // whole session, so this is kept from one run to the next. It is lost
+    // when the program closes because there is no save file yet.
+    int m_bestScore = 0;
+    bool m_hasBestScore = false;
 };

@@ -15,6 +15,12 @@ void Game::run()
     while (running)
     {
         showTitle();
+
+        if (m_hasBestScore)
+        {
+            std::cout << "Best score this session: " << m_bestScore << " gold\n";
+        }
+
         std::cout << "1. New Game\n";
         std::cout << "2. How to Play\n";
         std::cout << "3. Quit\n";
@@ -62,6 +68,8 @@ void Game::showHowToPlay() const
     std::cout << "- Use item lets you drink a potion to recover health, even during a fight.\n";
     std::cout << "- Find the Vault Crown at the bottom of the vault to win.\n";
     std::cout << "- Treasure you are carrying when the run ends is added up as your score.\n";
+    std::cout << "- Winning in fewer than 25 moves adds a speed bonus. The end of a run also\n";
+    std::cout << "  shows a summary, and the best score of the session is kept on the main menu.\n";
     std::cout << "- Use View map to see where you have been.\n";
     std::cout << "- Some rooms add an extra choice to the menu. The Quiet Shrine grants one\n";
     std::cout << "  blessing per run: full health, +1 attack, or the whole map.\n";
@@ -165,7 +173,7 @@ void Game::playGame()
         {
             std::cout << "\n*** You lift the Vault Crown out of the black water. ***\n";
             std::cout << "The vault is yours, " << player.getName() << ". You win!\n";
-            showScore(player);
+            recordScore(showScore(player, dungeon, true));
             Input::waitForEnter();
             playing = false;
         }
@@ -174,7 +182,7 @@ void Game::playGame()
     if (!player.isAlive())
     {
         std::cout << "\nYou have fallen in the Sunken Vault. Game over.\n";
-        showScore(player);
+        recordScore(showScore(player, dungeon, false));
         Input::waitForEnter();
     }
 }
@@ -202,8 +210,12 @@ Background Game::chooseBackground() const
     return Background::Smuggler;
 }
 
-void Game::showScore(const Player& player) const
+int Game::showScore(const Player& player, const Dungeon& dungeon, bool won) const
 {
+    // A win in fewer moves than this earns a bonus for every move saved.
+    const int bonusMoveLimit = 25;
+    const int bonusPerMove = 3;
+
     std::cout << "\n--- Final score ---\n";
 
     bool carryingTreasure = false;
@@ -222,7 +234,55 @@ void Game::showScore(const Player& player) const
         std::cout << "  No treasure carried.\n";
     }
 
-    std::cout << "Total: " << player.getTreasureValue() << " gold\n";
+    int treasure = player.getTreasureValue();
+    int speedBonus = 0;
+
+    // Only a win earns the bonus. A defeat keeps the treasure score and nothing more.
+    if (won && player.getMoveCount() < bonusMoveLimit)
+    {
+        speedBonus = (bonusMoveLimit - player.getMoveCount()) * bonusPerMove;
+    }
+
+    int total = treasure + speedBonus;
+
+    std::cout << "Treasure: " << treasure << " gold\n";
+
+    if (won)
+    {
+        std::cout << "Speed bonus: " << speedBonus << " gold (" << bonusPerMove
+                  << " for every move under " << bonusMoveLimit << ")\n";
+    }
+
+    std::cout << "Total: " << total << " gold\n";
+
+    std::cout << "\n--- Run summary ---\n";
+    std::cout << "Background: " << player.getBackgroundName() << "\n";
+    std::cout << "Rooms explored: " << dungeon.countVisitedRooms() << " of " << dungeon.countRooms() << "\n";
+    std::cout << "Enemies beaten: " << dungeon.countDefeatedEnemies() << " of " << dungeon.countEnemies() << "\n";
+    std::cout << "Moves taken: " << player.getMoveCount() << "\n";
+    std::cout << "Journal pages found: " << player.getJournal().getPagesFound() << " of "
+              << player.getJournal().getTotalPages() << "\n";
+
+    return total;
+}
+
+void Game::recordScore(int score)
+{
+    if (!m_hasBestScore)
+    {
+        m_bestScore = score;
+        m_hasBestScore = true;
+        std::cout << "First finished run this session. The score to beat is " << m_bestScore << " gold.\n";
+    }
+    else if (score > m_bestScore)
+    {
+        std::cout << "New best score this session! The old best was " << m_bestScore << " gold.\n";
+        m_bestScore = score;
+    }
+    else
+    {
+        std::cout << "Best score this session: " << m_bestScore << " gold.\n";
+    }
 }
 
 bool Game::confirmQuit() const
@@ -570,6 +630,7 @@ void Game::movePlayer(Player& player, Dungeon& dungeon)
     int previousCol = player.getCol();
 
     player.setPosition(newRow, newCol);
+    player.countMove();
 
     Room& room = dungeon.getRoom(newRow, newCol);
     room.markVisited();

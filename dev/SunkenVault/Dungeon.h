@@ -41,6 +41,12 @@ public:
     // dungeon, in the room that has the Trader feature.
     Trader& getTrader();
 
+    // Numbers for the run summary. Solid rock cells are not counted as rooms.
+    int countRooms() const;
+    int countVisitedRooms() const;
+    int countEnemies() const;
+    int countDefeatedEnemies() const;
+
     // Marks every room as revealed so the whole map can be seen.
     void revealAll();
 
