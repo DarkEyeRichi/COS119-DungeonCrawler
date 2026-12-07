@@ -23,15 +23,17 @@
 - Winning by picking up the Vault Crown, and losing when health reaches 0
 - Input validation on every prompt
 
-Built so far this week:
+Built this week and merged into `main`:
 
-- Merged into `main`: the Vault Warden bug fix, random damage, and the Move menu that shows each direction
-- On my `dev` branch in pull request #22: quit confirmation and the final score
+- The Vault Warden bug fix
+- Random damage in combat
+- The Move menu that shows each direction
+- Quit confirmation
+- The final score
 
 **What is NOT working or incomplete?**  
 → At the start of this week the biggest problem was a bug. The player could walk into the Sunken Vault from the Quiet Shrine and win without fighting the Vault Warden. That was the first thing I fixed. What is still incomplete:
 
-- Pull request #22 is not merged into `main` yet.
 - All three enemies fight the same way. Only their health and attack numbers are different.
 - There is no Save and Load. Closing the program loses the run.
 - My Week 1 and Week 2 stand-ups in the README are not written.
@@ -84,7 +86,7 @@ Status: built, tested and merged into `main`.
 
 **Why is this feature important?**  
 → The game ended with a message and nothing to compare one run to another. A score gives the player a reason to explore the rooms that are not on the shortest path.  
-Status: built and tested on `dev`, in pull request #22.
+Status: built, tested and merged into `main`.
 
 ---
 ## 🧩 System Design Updates
@@ -169,8 +171,8 @@ All of these are created as GitHub Issues and are on my Project board. A checked
 - [x] #11 Sunken Vault can be reached without fighting the Vault Warden (bug)
 - [x] #12 Add random damage to combat
 - [x] #13 Show which directions are open in the Move menu
-- [ ] #14 Ask for confirmation before quitting to the main menu (built, in pull request #22)
-- [ ] #16 Show a final score when the run ends (built, in pull request #22)
+- [x] #14 Ask for confirmation before quitting to the main menu
+- [x] #16 Show a final score when the run ends
 - [ ] #17 Write the Week 1 and Week 2 stand-ups in the README
 - [ ] #18 Add Milestone 2 build and run screenshots
 - [ ] #15 Add more enemy types (next milestone)
