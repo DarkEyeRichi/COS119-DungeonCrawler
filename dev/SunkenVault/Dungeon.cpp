@@ -109,6 +109,33 @@ void Dungeon::buildLayout()
     m_grid[3][0].addItem(Item("Silver Coins", ItemType::Treasure, 25));
     m_grid[3][3].addItem(Item("Vault Crown", ItemType::Treasure, 200));
 
+    // Journal pages. The item value is the page number.
+    m_grid[0][1].addItem(Item("Journal Page 1", ItemType::Note, 1));
+    m_grid[1][3].addItem(Item("Journal Page 2", ItemType::Note, 2));
+    m_grid[3][1].addItem(Item("Journal Page 3", ItemType::Note, 3));
+    m_grid[2][2].addItem(Item("Journal Page 4", ItemType::Note, 4));
+
+    // Hidden stashes. These only turn up when the player uses Look around.
+    // None of them are needed to win, they are extra treasure for the score.
+    m_grid[0][3].addHiddenItem(Item("Pearl Necklace", ItemType::Treasure, 30));
+    m_grid[1][2].addHiddenItem(Item("Gold Ring", ItemType::Treasure, 15));
+    m_grid[2][1].addHiddenItem(Item("Jade Idol", ItemType::Treasure, 40));
+
+    // Traps. Each one guards the items in its room and goes off if the
+    // player picks them up without looking around first.
+    m_grid[1][0].setTrap("a weapon rack rigged to tip over when the sword is lifted", 3);
+    m_grid[3][0].setTrap("a tripwire between the crates, tied to a dart launcher", 6);
+
+    // Rooms with something extra to do in them
+    m_grid[2][2].setFeature(RoomFeature::Shrine);
+    m_grid[3][0].setFeature(RoomFeature::Trader);
+
+    // What the smuggler's ghost sells. The number after each item is the
+    // least a treasure has to be worth to pay for it.
+    m_trader.addOffer(Item("Small Potion", ItemType::Potion, 10), 15);
+    m_trader.addOffer(Item("Strong Potion", ItemType::Potion, 20), 25);
+    m_trader.addOffer(Item("Smuggler's Cutlass", ItemType::Weapon, 5), 40);
+
     // Enemies guarding rooms
     m_grid[1][1].setEnemy(createEnemy("Vault Rat", 8, 2));
     m_grid[2][1].setEnemy(createEnemy("Drowned Guard", 14, 4));
@@ -116,6 +143,80 @@ void Dungeon::buildLayout()
 
     m_startRow = 0;
     m_startCol = 0;
+}
+
+Trader& Dungeon::getTrader()
+{
+    return m_trader;
+}
+
+int Dungeon::countRooms() const
+{
+    int count = 0;
+
+    for (const std::vector<Room>& row : m_grid)
+    {
+        for (const Room& room : row)
+        {
+            if (!room.isWall())
+            {
+                ++count;
+            }
+        }
+    }
+
+    return count;
+}
+
+int Dungeon::countVisitedRooms() const
+{
+    int count = 0;
+
+    for (const std::vector<Room>& row : m_grid)
+    {
+        for (const Room& room : row)
+        {
+            // Rooms the shrine revealed do not count. The player has to walk in.
+            if (!room.isWall() && room.isVisited())
+            {
+                ++count;
+            }
+        }
+    }
+
+    return count;
+}
+
+int Dungeon::countEnemies() const
+{
+    return static_cast<int>(m_enemies.size());
+}
+
+int Dungeon::countDefeatedEnemies() const
+{
+    int count = 0;
+
+    for (const Enemy* enemy : m_enemies)
+    {
+        if (!enemy->isAlive())
+        {
+            ++count;
+        }
+    }
+
+    return count;
+}
+
+void Dungeon::revealAll()
+{
+    // References, so the real rooms in the grid are changed and not copies.
+    for (std::vector<Room>& row : m_grid)
+    {
+        for (Room& room : row)
+        {
+            room.reveal();
+        }
+    }
 }
 
 void Dungeon::printMap(int playerRow, int playerCol) const
@@ -150,13 +251,18 @@ void Dungeon::printMap(int playerRow, int playerCol) const
             {
                 symbol = '#';
             }
-            else if (room.isVisited() && room.hasLivingEnemy())
+            else if (room.isKnown() && room.hasLivingEnemy())
             {
                 symbol = 'E';
             }
             else if (room.isVisited())
             {
                 symbol = '.';
+            }
+            else if (room.isKnown())
+            {
+                // Seen through the shrine's blessing but not walked into yet.
+                symbol = '~';
             }
 
             std::cout << " " << symbol << " |";
@@ -172,5 +278,6 @@ void Dungeon::printMap(int playerRow, int playerCol) const
     std::cout << "\n";
 
     std::cout << "  @ = you   . = explored   ? = unexplored   E = enemy seen   # = solid rock\n";
+    std::cout << "  ~ = revealed by the shrine but not visited yet\n";
     std::cout << "  North is up. Row 0 is the top of the map.\n";
 }

@@ -31,12 +31,13 @@ Built this week and merged into `main`:
 - Quit confirmation
 - The final score
 
+Added later in the week: backgrounds, hidden stashes and traps, journal pages, the shrine blessing, the smuggler's trade and the run summary. They are described in `docs/RLuna_Milestone2.md`.
+
 **What is NOT working or incomplete?**  
 → At the start of this week the biggest problem was a bug. The player could walk into the Sunken Vault from the Quiet Shrine and win without fighting the Vault Warden. That was the first thing I fixed. What is still incomplete:
 
 - All three enemies fight the same way. Only their health and attack numbers are different.
 - There is no Save and Load. Closing the program loses the run.
-- My Week 1 and Week 2 stand-ups in the README are not written.
 - I do not have Milestone 2 build and run screenshots yet.
 
 **What feels confusing or messy in your code?**  
@@ -166,15 +167,22 @@ How will you make your program easier to use this week?
 
 List the tasks you plan to create as GitHub Issues:
 
-All of these are created as GitHub Issues and are on my Project board. A checked box means the Issue is closed.
+All of these are created as GitHub Issues and are on my Project board. A checked box means the work is done.
 
 - [x] #11 Sunken Vault can be reached without fighting the Vault Warden (bug)
 - [x] #12 Add random damage to combat
 - [x] #13 Show which directions are open in the Move menu
 - [x] #14 Ask for confirmation before quitting to the main menu
 - [x] #16 Show a final score when the run ends
-- [ ] #17 Write the Week 1 and Week 2 stand-ups in the README
+- [x] #17 Write the Week 1 and Week 2 stand-ups in the README
 - [ ] #18 Add Milestone 2 build and run screenshots
+- [x] #24 Let the player pick a background at New Game
+- [x] #25 Make Look around search the room for hidden stashes and traps
+- [x] #26 Add journal pages and a Read journal option
+- [x] #27 Add a one-time blessing at the Quiet Shrine
+- [x] #28 Add a ghost trader that swaps treasure for goods
+- [x] #29 Show a run summary and keep the best score
+- [x] #30 Test unexpected input on every new prompt
 - [ ] #15 Add more enemy types (next milestone)
 
 ---

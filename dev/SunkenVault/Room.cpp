@@ -1,12 +1,16 @@
 #include "Room.h"
 
 Room::Room()
-    : m_name("Solid Rock"), m_description(""), m_isWall(true), m_visited(false), m_enemy(nullptr)
+    : m_name("Solid Rock"), m_description(""), m_isWall(true), m_visited(false), m_enemy(nullptr),
+      m_trapDamage(0), m_trapArmed(false), m_revealed(false),
+      m_feature(RoomFeature::None), m_featureUsed(false)
 {
 }
 
 Room::Room(const std::string& name, const std::string& description)
-    : m_name(name), m_description(description), m_isWall(false), m_visited(false), m_enemy(nullptr)
+    : m_name(name), m_description(description), m_isWall(false), m_visited(false), m_enemy(nullptr),
+      m_trapDamage(0), m_trapArmed(false), m_revealed(false),
+      m_feature(RoomFeature::None), m_featureUsed(false)
 {
 }
 
@@ -33,6 +37,36 @@ bool Room::isVisited() const
 void Room::markVisited()
 {
     m_visited = true;
+}
+
+void Room::reveal()
+{
+    m_revealed = true;
+}
+
+bool Room::isKnown() const
+{
+    return m_visited || m_revealed;
+}
+
+void Room::setFeature(RoomFeature feature)
+{
+    m_feature = feature;
+}
+
+RoomFeature Room::getFeature() const
+{
+    return m_feature;
+}
+
+bool Room::isFeatureUsed() const
+{
+    return m_featureUsed;
+}
+
+void Room::markFeatureUsed()
+{
+    m_featureUsed = true;
 }
 
 void Room::setEnemy(Enemy* enemy)
@@ -71,4 +105,55 @@ std::vector<Item> Room::takeItems()
     std::vector<Item> taken = m_items;
     m_items.clear();
     return taken;
+}
+
+void Room::addHiddenItem(const Item& item)
+{
+    m_hiddenItems.push_back(item);
+}
+
+bool Room::hasHiddenItems() const
+{
+    return !m_hiddenItems.empty();
+}
+
+std::vector<Item> Room::revealHiddenItems()
+{
+    std::vector<Item> found = m_hiddenItems;
+
+    // Once found, the items lie on the floor like anything else in the room.
+    for (const Item& item : found)
+    {
+        m_items.push_back(item);
+    }
+
+    m_hiddenItems.clear();
+    return found;
+}
+
+void Room::setTrap(const std::string& description, int damage)
+{
+    m_trapDescription = description;
+    m_trapDamage = damage;
+    m_trapArmed = true;
+}
+
+bool Room::hasArmedTrap() const
+{
+    return m_trapArmed;
+}
+
+const std::string& Room::getTrapDescription() const
+{
+    return m_trapDescription;
+}
+
+int Room::getTrapDamage() const
+{
+    return m_trapDamage;
+}
+
+void Room::disarmTrap()
+{
+    m_trapArmed = false;
 }

@@ -32,5 +32,10 @@ std::string Item::getDescription() const
         return m_name + " (weapon, +" + std::to_string(m_value) + " attack)";
     }
 
+    if (m_type == ItemType::Note)
+    {
+        return m_name + " (something to read)";
+    }
+
     return m_name + " (treasure, worth " + std::to_string(m_value) + " gold)";
 }

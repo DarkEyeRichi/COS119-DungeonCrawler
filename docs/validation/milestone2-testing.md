@@ -60,6 +60,8 @@ Full play-through run 30 times: pick up the Rusty Sword, beat the Vault Rat, go 
 | Confirm prompt | `2` (No) | Back in the game, still in the Entry Hall | Pass |
 | Game menu | `7`, then `1` (Yes) | Back to the main menu | Pass |
 
+Quit to main menu moved from `7` to `0` on 2026-12-06 when the game menu grew (see Run 9). This run was repeated with `0` and every row still passes.
+
 ## Run 6 - Final score
 
 Added on 2026-12-06 with a new build (0 errors, 0 warnings). Each script was run 20 times.
@@ -69,3 +71,96 @@ Added on 2026-12-06 with a new build (0 errors, 0 warnings). Each script was run
 | Win carrying only the Vault Crown | Vault Crown listed, Total: 200 gold | Pass (20 of 20) |
 | Win after also picking up the Silver Coins | Both treasures listed, Total: 225 gold | Pass (20 of 20) |
 | Defeat with no treasure | "No treasure carried.", Total: 0 gold | Pass (20 of 20) |
+
+## Runs 7 to 14 - Choice and replay features
+
+Added on 2026-12-06 with a new build (0 errors, 0 warnings). The fight scripts still send extra attack inputs, the same as the earlier runs.
+
+## Run 7 - Backgrounds
+
+| Input at "Choose a background" | Expected | Result |
+|---|---|---|
+| `1` (Diver) | View character shows 36/36 health, attack 4, empty inventory | Pass |
+| `2` (Guard) | 30/30 health, attack 5 | Pass |
+| `3` (Smuggler) | 30/30 health, attack 4, one Small Potion | Pass |
+
+## Run 8 - Hidden stashes and traps
+
+| Where | Input | Expected | Result |
+|---|---|---|---|
+| Old Armory | Pick up items without looking | Trap goes off, 3 damage, Rusty Sword is still picked up | Pass |
+| Old Armory | Look around, then Pick up items | Trap is spotted and made safe, no damage | Pass |
+| Old Armory | Look around again | "You search the room and find nothing hidden." | Pass |
+| Collapsed Gallery | Look around | Gold Ring is found and listed | Pass |
+| Collapsed Gallery | Pick up items | Gold Ring goes into the inventory | Pass |
+| Smuggler's Cache | Pick up items with 6 health or less | Trap ends the run and the game over screen is shown | Pass |
+
+## Run 9 - Journal and the new menu
+
+| Where | Input | Expected | Result |
+|---|---|---|---|
+| Entry Hall | `7` | "0 of 4 pages found" and a hint to look for them | Pass |
+| Dripping Corridor | Pick up items | Journal Page 1 goes into the journal, not the inventory | Pass |
+| Dripping Corridor | `7` | Page 1 text, pages 2 to 4 "(not found yet)" | Pass |
+| Dripping Corridor | `4` (Use item) | "Your inventory is empty." | Pass |
+| Game menu | `8`, `-1`, `abc` | All three rejected and asked again | Pass |
+| Game menu | `0`, then `2` | Quit prompt, No goes back to the game | Pass |
+| Game menu | `0`, then `1` | Back to the main menu | Pass |
+
+## Run 10 - Shrine blessing
+
+| Where | Input | Expected | Result |
+|---|---|---|---|
+| Quiet Shrine | (arrive) | Menu shows "8. Pray at the shrine" and the prompt says (0-8) | Pass |
+| Blessing prompt | `4` (Not yet) | Nothing changes, option 8 is still there | Pass |
+| Blessing prompt | `3` (Show me the way) | Map shows every room, unvisited ones as `~`, enemies as `E` | Pass |
+| Move menu after that | | Tide Gate and Bone Pit are named and marked "(enemy here)" | Pass |
+| Game menu after a blessing | `8` | Rejected, the prompt says (0-7) again | Pass |
+| Blessing prompt | `2` (Steady my arm) | Attack goes from 8 to 9 and View character agrees | Pass |
+| Blessing prompt | `1` while hurt | Health is restored to full | Pass |
+| Blessing prompt | `1` at full health | Refused, the blessing is kept for later | Pass |
+
+## Run 11 - Smuggler's trade
+
+| Who | Input | Expected | Result |
+|---|---|---|---|
+| Diver with Jade Idol (40) and Silver Coins (25) | Buy the Smuggler's Cutlass | Only the Jade Idol is offered as payment, cutlass received, idol gone | Pass |
+| Diver | Buy the Strong Potion, then `0` at the treasure prompt | Cancelled, nothing changes | Pass |
+| Diver | Buy the Strong Potion with the Silver Coins | Potion received, treasure carried drops to 0 gold | Pass |
+| Diver | Buy the Small Potion with no treasure left | "You have no single treasure worth 15 gold or more." | Pass |
+| Smuggler | Open the trade | Prices are 5, 15 and 30 instead of 15, 25 and 40 | Pass |
+| Smuggler | Buy all three items | Ghost fades, option 8 leaves the menu, Look around says it has nothing left | Pass |
+
+## Run 12 - Run summary, speed bonus and best score
+
+Three wins in one session without closing the program.
+
+| Run | Expected | Result |
+|---|---|---|
+| Shortest route, 6 moves | Treasure 200, speed bonus 57, total 257, "First finished run this session" | Pass |
+| Same route with 2 extra moves | Speed bonus 51, total 251, "Best score this session: 257 gold." | Pass |
+| Shortest route plus the Gold Ring | Total 272, "New best score this session! The old best was 257 gold." | Pass |
+| Main menu after each run | Shows the best score so far | Pass |
+| Defeat (20 runs) | No speed bonus line, treasure score only | Pass (20 of 20) |
+
+## Run 13 - Full play-throughs
+
+| Route | What was checked | Result |
+|---|---|---|
+| Shortest winning route as a Diver, 30 runs | Win, total 257 gold | Pass (30 of 30, lowest health at the vault 17) |
+| Same route as a Guard, 30 runs | Win, total 257 gold | Pass (30 of 30, lowest health 16) |
+| Same route as a Smuggler, 30 runs | Win, total 257 gold | Pass (30 of 30, lowest health 12) |
+| Every room, every item, every enemy, shrine blessing, 30 runs | Treasure 310, speed bonus 27, total 337, 13 of 13 rooms, 3 of 3 enemies, 16 moves, 4 of 4 pages, "The journal is complete." | Pass (30 of 30) |
+
+## Run 14 - Unexpected input on the new prompts
+
+Every new prompt uses the same `Input::readInt` as the rest of the game. The inputs were letters, symbols, a blank line, a decimal, negative numbers, numbers outside the choices and a number too big for an `int`, several in a row.
+
+| Prompt | Inputs | Expected | Result |
+|---|---|---|---|
+| Choose a background (1-3) | `abc`, `-1`, `0`, `4`, `!`, blank, `2.5`, `99999999999`, `@#$`, then `2` | 9 rejected with a message, then Guard is chosen | Pass |
+| Choose a blessing (1-4) | `x`, `-3`, `5`, `@`, blank, `0`, then `4` | 6 rejected, then Not yet | Pass |
+| Choose something to buy (0-3) | `?`, `-1`, `7`, blank, then `3` | 4 rejected, then the cutlass is chosen | Pass |
+| Choose a treasure (0-1) | `abc`, `5`, `-2`, then `0` | 3 rejected, then cancelled | Pass |
+
+No input caused a crash or a loop that would not end.

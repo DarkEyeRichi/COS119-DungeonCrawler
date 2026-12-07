@@ -2,6 +2,7 @@
 
 #include "Enemy.h"
 #include "Room.h"
+#include "Trader.h"
 
 #include <string>
 #include <vector>
@@ -36,6 +37,19 @@ public:
     // Read-only version, used when the caller only needs to look at a room.
     const Room& getRoom(int row, int col) const;
 
+    // The smuggler's ghost and what it has for sale. There is one in the
+    // dungeon, in the room that has the Trader feature.
+    Trader& getTrader();
+
+    // Numbers for the run summary. Solid rock cells are not counted as rooms.
+    int countRooms() const;
+    int countVisitedRooms() const;
+    int countEnemies() const;
+    int countDefeatedEnemies() const;
+
+    // Marks every room as revealed so the whole map can be seen.
+    void revealAll();
+
     // Draws the grid and marks where the player is standing.
     void printMap(int playerRow, int playerCol) const;
 
@@ -47,6 +61,7 @@ private:
 
     std::vector<std::vector<Room>> m_grid;
     std::vector<Enemy*> m_enemies;
+    Trader m_trader;
     int m_startRow;
     int m_startCol;
 };
