@@ -81,3 +81,39 @@ Progress notes for **Sunken Vault**, a text-based dungeon crawler built as a Vis
 - More enemy types.
 - Critical hits and misses, and enemies that drop items.
 - Save and Load.
+
+## Milestone 3 (Week 3)
+
+### Added
+
+- **Enemy traits:** `Enemy` has a new `EnemyTrait` enum and each kind of enemy fights differently. The Vault Rat is Quick (the player misses it 30 percent of the time), the Drowned Guard is Armored (blocks 1 damage from every hit), the Bloated Leech is Draining (heals 2 when it hits) and the Vault Warden is Enraged (+2 attack at half health or less). The fight opens with a line that explains the trait.
+- **A fourth enemy:** the Bloated Leech (10 health, 3 attack) guards the Flooded Cell.
+- **Misses:** every attack has a 10 percent chance to miss, for the player and for the enemy.
+- **Critical hits:** a hit can be critical and do double damage. The chance is 15 percent for the player and 10 percent for an enemy.
+- **Enemy drops:** an `Enemy` holds a list of `EnemyDrop` (an item and a chance out of 100). A beaten enemy leaves its drops on the floor of the room. The Vault Rat can drop a Tarnished Coin (50 percent), the Drowned Guard drops a Small Potion and can drop the Guard's Signet (50 percent), the Bloated Leech drops a Strong Potion and the Vault Warden drops the Warden's Seal.
+- `Combat` class in its own `.h` and `.cpp` file. It runs one fight and returns a `FightResult` (`PlayerWon`, `PlayerLost` or `PlayerRan`). `rollAttack` rolls the miss, the damage and the critical hit for either side and returns them in an `AttackRoll` struct.
+- `InventoryMenu` (the Use item menu) and `TradeMenu` (the conversation with the smuggler's ghost), each in its own `.h` and `.cpp` file.
+- `Input::readChoice`, which builds the prompt text from the same range it checks.
+- A 20 character limit on the player name.
+
+### Changed
+
+- **Combat moved out of `Game`.** `Game::fight` and `Game::rollDamage` are now the `Combat` class. `Game::useItem` is now `InventoryMenu::useItem` because the game menu and the fight menu both use it.
+- **Trading moved out of `Game`.** `Game::tradeWithGhost` and `Game::getTradePrice` are now `TradeMenu`, split into `getPrice`, `showOffers`, `findPayableTreasures`, `choosePayment` and `completeTrade`.
+- **Long functions in `Game` were split.** `playGame` hands off to `chooseGameAction` and `doGameAction`. `movePlayer` hands off to `chooseDirection` and `enterRoom`. `pickUpItems` hands off to `triggerTrap` and `describeRoom` to `describeFeature`. `Game.cpp` went from 864 to 711 lines and its longest function from 104 to 46 lines.
+- **One function ends a run.** The win and the defeat both call `finishRun`. `showScore` was split into `getSpeedBonus`, `showScore` and `showRunSummary`.
+- **Every menu prompt uses `Input::readChoice`.** The range used to be typed twice in each call, once in the text and once in the check.
+- **`readInt` explains a rejected entry.** It repeats back what was typed. Input that starts with a number, like `2abc` or `3.5`, says how many characters could be read as a number. A blank line says nothing was typed.
+- **Numbers typed into the code became named constants:** the speed bonus, the smuggler's discount, the combat chances and the trait numbers.
+- **The fight screen** shows the enemy's health out of its maximum, and the fight loop no longer uses `continue`.
+- **The most treasure a run can end with** went from 310 to 365 gold because of the drops.
+- How to Play explains misses, critical hits, enemy traits and drops.
+
+### Tested
+
+- See `docs/validation/milestone3-testing.md`.
+
+### Not built yet
+
+- Save and Load.
+- The name "Vault Crown" is typed in two files and should be kept in one place.

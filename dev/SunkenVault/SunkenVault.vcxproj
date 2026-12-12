@@ -81,6 +81,9 @@
     <ClCompile Include="Input.cpp" />
     <ClCompile Include="Random.cpp" />
     <ClCompile Include="Journal.cpp" />
+    <ClCompile Include="TradeMenu.cpp" />
+    <ClCompile Include="InventoryMenu.cpp" />
+    <ClCompile Include="Combat.cpp" />
     <ClCompile Include="Trader.cpp" />
     <ClCompile Include="main.cpp" />
   </ItemGroup>
@@ -94,6 +97,9 @@
     <ClInclude Include="Input.h" />
     <ClInclude Include="Random.h" />
     <ClInclude Include="Journal.h" />
+    <ClInclude Include="TradeMenu.h" />
+    <ClInclude Include="InventoryMenu.h" />
+    <ClInclude Include="Combat.h" />
     <ClInclude Include="Trader.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

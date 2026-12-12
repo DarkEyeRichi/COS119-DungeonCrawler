@@ -1,12 +1,22 @@
 #include "Game.h"
 
+#include "Combat.h"
 #include "Input.h"
+#include "InventoryMenu.h"
 #include "Item.h"
-#include "Random.h"
+#include "TradeMenu.h"
 
 #include <iostream>
 #include <string>
 #include <vector>
+
+// The longest name the player can type. It keeps the menus and the run
+// summary on one line.
+const std::size_t MAX_NAME_LENGTH = 20;
+
+// A win in fewer moves than the limit earns a bonus for every move saved.
+const int BONUS_MOVE_LIMIT = 25;
+const int BONUS_PER_MOVE = 3;
 
 void Game::run()
 {
@@ -25,7 +35,7 @@ void Game::run()
         std::cout << "2. How to Play\n";
         std::cout << "3. Quit\n";
 
-        int choice = Input::readInt("Choose an option (1-3): ", 1, 3);
+        int choice = Input::readChoice("Choose an option", 1, 3);
 
         if (choice == 1)
         {
@@ -62,6 +72,12 @@ void Game::showHowToPlay() const
     std::cout << "- The Move menu shows what lies in each direction before you choose.\n";
     std::cout << "- Some rooms are guarded. You can attack or run back the way you came.\n";
     std::cout << "- Every hit does a little more or less damage, so no two fights go the same way.\n";
+    std::cout << "- Any attack can miss, and a critical hit does double damage. That goes for\n";
+    std::cout << "  you and for the enemy.\n";
+    std::cout << "- Each kind of enemy fights differently. One is hard to hit, one wears armor,\n";
+    std::cout << "  one heals itself and one hits harder when it is hurt. The fight tells you which.\n";
+    std::cout << "- A beaten enemy can leave something behind. Some drops are certain and some\n";
+    std::cout << "  are down to luck. Use Pick up items to take them.\n";
     std::cout << "- Pick up items you find. A weapon in your inventory raises your attack.\n";
     std::cout << "- Look around searches the room. It can find hidden treasure, and it spots\n";
     std::cout << "  traps before they go off. Grabbing items without looking first is a risk.\n";
@@ -84,7 +100,7 @@ void Game::showHowToPlay() const
 
 void Game::playGame()
 {
-    std::string name = Input::readLine("\nWhat is your name, explorer? ");
+    std::string name = Input::readLine("\nWhat is your name, explorer? ", MAX_NAME_LENGTH);
     Background background = chooseBackground();
 
     Player player(name, background);
@@ -101,90 +117,99 @@ void Game::playGame()
 
     bool playing = true;
 
-    while (playing && player.isAlive())
+    while (playing)
     {
         // A reference, so changes (like picking up items) affect the real room.
         Room& currentRoom = dungeon.getRoom(player.getRow(), player.getCol());
 
-        std::cout << "\n=== " << currentRoom.getName() << " ===   Health: "
-                  << player.getHealth() << "/" << player.getMaxHealth() << "\n";
-        std::cout << "1. Move\n";
-        std::cout << "2. Look around\n";
-        std::cout << "3. Pick up items\n";
-        std::cout << "4. Use item\n";
-        std::cout << "5. View character\n";
-        std::cout << "6. View map\n";
-        std::cout << "7. Read journal\n";
+        int choice = chooseGameAction(player, currentRoom);
+        playing = doGameAction(choice, player, dungeon, currentRoom);
 
-        // Some rooms offer one extra action. It is only listed while it can
-        // be used, so the menu never shows a choice that does nothing.
-        std::string roomAction = getRoomActionLabel(currentRoom);
-        int lastChoice = 7;
-
-        if (!roomAction.empty())
-        {
-            std::cout << "8. " << roomAction << "\n";
-            lastChoice = 8;
-        }
-
-        std::cout << "0. Quit to main menu\n";
-
-        int choice = Input::readInt("What will you do? (0-" + std::to_string(lastChoice) + "): ", 0, lastChoice);
-
-        switch (choice)
-        {
-        case 1:
-            movePlayer(player, dungeon);
-            break;
-        case 2:
-            lookAround(currentRoom);
-            break;
-        case 3:
-            pickUpItems(player, currentRoom);
-            break;
-        case 4:
-            useItem(player);
-            break;
-        case 5:
-            player.printStatus();
-            break;
-        case 6:
-            dungeon.printMap(player.getRow(), player.getCol());
-            break;
-        case 7:
-            player.getJournal().print();
-            break;
-        case 8:
-            // readInt only allows 8 when the room has an action to offer.
-            useRoomAction(player, dungeon, currentRoom);
-            break;
-        default:
-            // 0 is the only choice left: quit to the main menu.
-            if (confirmQuit())
-            {
-                std::cout << "\nYou leave the vault behind... for now.\n";
-                playing = false;
-            }
-            break;
-        }
-
-        // Win condition: the run ends as soon as the crown is in the inventory.
+        // The run also ends as soon as the crown is in the inventory, or
+        // when the player's health runs out.
         if (player.hasItem("Vault Crown"))
         {
             std::cout << "\n*** You lift the Vault Crown out of the black water. ***\n";
             std::cout << "The vault is yours, " << player.getName() << ". You win!\n";
-            recordScore(showScore(player, dungeon, true));
-            Input::waitForEnter();
+            finishRun(player, dungeon, true);
+            playing = false;
+        }
+        else if (!player.isAlive())
+        {
+            std::cout << "\nYou have fallen in the Sunken Vault. Game over.\n";
+            finishRun(player, dungeon, false);
             playing = false;
         }
     }
+}
 
-    if (!player.isAlive())
+int Game::chooseGameAction(const Player& player, const Room& room) const
+{
+    std::cout << "\n=== " << room.getName() << " ===   Health: "
+              << player.getHealth() << "/" << player.getMaxHealth() << "\n";
+    std::cout << "1. Move\n";
+    std::cout << "2. Look around\n";
+    std::cout << "3. Pick up items\n";
+    std::cout << "4. Use item\n";
+    std::cout << "5. View character\n";
+    std::cout << "6. View map\n";
+    std::cout << "7. Read journal\n";
+
+    // Some rooms offer one extra action. It is only listed while it can
+    // be used, so the menu never shows a choice that does nothing.
+    std::string roomAction = getRoomActionLabel(room);
+    int lastChoice = 7;
+
+    if (!roomAction.empty())
     {
-        std::cout << "\nYou have fallen in the Sunken Vault. Game over.\n";
-        recordScore(showScore(player, dungeon, false));
-        Input::waitForEnter();
+        std::cout << "8. " << roomAction << "\n";
+        lastChoice = 8;
     }
+
+    std::cout << "0. Quit to main menu\n";
+
+    return Input::readChoice("What will you do?", 0, lastChoice);
+}
+
+bool Game::doGameAction(int choice, Player& player, Dungeon& dungeon, Room& room)
+{
+    switch (choice)
+    {
+    case 0:
+        if (confirmQuit())
+        {
+            std::cout << "\nYou leave the vault behind... for now.\n";
+            return false;
+        }
+        break;
+    case 1:
+        movePlayer(player, dungeon);
+        break;
+    case 2:
+        lookAround(room);
+        break;
+    case 3:
+        pickUpItems(player, room);
+        break;
+    case 4:
+        InventoryMenu::useItem(player);
+        break;
+    case 5:
+        player.printStatus();
+        break;
+    case 6:
+        dungeon.printMap(player.getRow(), player.getCol());
+        break;
+    case 7:
+        player.getJournal().print();
+        break;
+    case 8:
+        // The menu only allows 8 when the room has an action to offer.
+        useRoomAction(player, dungeon, room);
+        break;
+    }
+
+    return true;
 }
 
 Background Game::chooseBackground() const
@@ -195,7 +220,7 @@ Background Game::chooseBackground() const
     std::cout << "2. Guard    - stronger: attack 5 instead of 4\n";
     std::cout << "3. Smuggler - prepared: starts with a Small Potion and pays less when trading\n";
 
-    int choice = Input::readInt("Choose a background (1-3): ", 1, 3);
+    int choice = Input::readChoice("Choose a background", 1, 3);
 
     if (choice == 1)
     {
@@ -210,12 +235,30 @@ Background Game::chooseBackground() const
     return Background::Smuggler;
 }
 
-int Game::showScore(const Player& player, const Dungeon& dungeon, bool won) const
+void Game::finishRun(const Player& player, const Dungeon& dungeon, bool won)
 {
-    // A win in fewer moves than this earns a bonus for every move saved.
-    const int bonusMoveLimit = 25;
-    const int bonusPerMove = 3;
+    int speedBonus = getSpeedBonus(player, won);
 
+    showScore(player, speedBonus, won);
+    showRunSummary(player, dungeon);
+    recordScore(player.getTreasureValue() + speedBonus);
+
+    Input::waitForEnter();
+}
+
+int Game::getSpeedBonus(const Player& player, bool won) const
+{
+    // Only a win earns the bonus. A defeat keeps the treasure score and nothing more.
+    if (!won || player.getMoveCount() >= BONUS_MOVE_LIMIT)
+    {
+        return 0;
+    }
+
+    return (BONUS_MOVE_LIMIT - player.getMoveCount()) * BONUS_PER_MOVE;
+}
+
+void Game::showScore(const Player& player, int speedBonus, bool won) const
+{
     std::cout << "\n--- Final score ---\n";
 
     bool carryingTreasure = false;
@@ -235,26 +278,20 @@ int Game::showScore(const Player& player, const Dungeon& dungeon, bool won) cons
     }
 
     int treasure = player.getTreasureValue();
-    int speedBonus = 0;
-
-    // Only a win earns the bonus. A defeat keeps the treasure score and nothing more.
-    if (won && player.getMoveCount() < bonusMoveLimit)
-    {
-        speedBonus = (bonusMoveLimit - player.getMoveCount()) * bonusPerMove;
-    }
-
-    int total = treasure + speedBonus;
 
     std::cout << "Treasure: " << treasure << " gold\n";
 
     if (won)
     {
-        std::cout << "Speed bonus: " << speedBonus << " gold (" << bonusPerMove
-                  << " for every move under " << bonusMoveLimit << ")\n";
+        std::cout << "Speed bonus: " << speedBonus << " gold (" << BONUS_PER_MOVE
+                  << " for every move under " << BONUS_MOVE_LIMIT << ")\n";
     }
 
-    std::cout << "Total: " << total << " gold\n";
+    std::cout << "Total: " << (treasure + speedBonus) << " gold\n";
+}
 
+void Game::showRunSummary(const Player& player, const Dungeon& dungeon) const
+{
     std::cout << "\n--- Run summary ---\n";
     std::cout << "Background: " << player.getBackgroundName() << "\n";
     std::cout << "Rooms explored: " << dungeon.countVisitedRooms() << " of " << dungeon.countRooms() << "\n";
@@ -262,8 +299,6 @@ int Game::showScore(const Player& player, const Dungeon& dungeon, bool won) cons
     std::cout << "Moves taken: " << player.getMoveCount() << "\n";
     std::cout << "Journal pages found: " << player.getJournal().getPagesFound() << " of "
               << player.getJournal().getTotalPages() << "\n";
-
-    return total;
 }
 
 void Game::recordScore(int score)
@@ -293,7 +328,7 @@ bool Game::confirmQuit() const
     std::cout << "1. Yes, quit\n";
     std::cout << "2. No, keep playing\n";
 
-    int choice = Input::readInt("Choose an option (1-2): ", 1, 2);
+    int choice = Input::readChoice("Choose an option", 1, 2);
     return choice == 1;
 }
 
@@ -317,6 +352,11 @@ void Game::describeRoom(const Room& room) const
         }
     }
 
+    describeFeature(room);
+}
+
+void Game::describeFeature(const Room& room) const
+{
     if (room.getFeature() == RoomFeature::Shrine)
     {
         if (room.isFeatureUsed())
@@ -371,123 +411,14 @@ void Game::useRoomAction(Player& player, Dungeon& dungeon, Room& room)
     }
     else if (room.getFeature() == RoomFeature::Trader)
     {
-        tradeWithGhost(player, dungeon.getTrader(), room);
-    }
-}
+        Trader& trader = dungeon.getTrader();
+        TradeMenu::run(player, trader);
 
-int Game::getTradePrice(const Player& player, int basePrice) const
-{
-    int price = basePrice;
-
-    // The ghost goes easy on its own kind.
-    if (player.getBackground() == Background::Smuggler)
-    {
-        price -= 10;
-    }
-
-    if (price < 5)
-    {
-        price = 5;
-    }
-
-    return price;
-}
-
-void Game::tradeWithGhost(Player& player, Trader& trader, Room& room)
-{
-    std::cout << "\nThe ghost spreads its goods out on a crate.\n";
-    std::cout << "\"Treasure for goods,\" it whispers. \"One piece for one item. No change.\"\n";
-
-    if (player.getBackground() == Background::Smuggler)
-    {
-        std::cout << "It looks you over. \"One of us. I will ask less from you.\"\n";
-    }
-
-    bool trading = true;
-
-    while (trading && trader.hasOffers())
-    {
-        const std::vector<TradeOffer>& offers = trader.getOffers();
-        int offerCount = static_cast<int>(offers.size());
-
-        std::cout << "\nFor sale:\n";
-
-        for (int i = 0; i < offerCount; ++i)
+        // Once everything is sold the room stops offering the trade.
+        if (!trader.hasOffers())
         {
-            std::cout << (i + 1) << ". " << offers[i].item.getDescription()
-                      << " - for a treasure worth " << getTradePrice(player, offers[i].price) << " gold or more\n";
+            room.markFeatureUsed();
         }
-
-        std::cout << "0. Leave\n";
-        std::cout << "You are carrying " << player.getTreasureValue() << " gold in treasure. "
-                  << "Treasure you trade away no longer counts toward your score.\n";
-
-        int choice = Input::readInt("Choose something to buy (0-" + std::to_string(offerCount) + "): ", 0, offerCount);
-
-        if (choice == 0)
-        {
-            trading = false;
-            continue;
-        }
-
-        // The menu starts at 1 but the vector starts at 0.
-        std::size_t offerIndex = static_cast<std::size_t>(choice - 1);
-        int price = getTradePrice(player, offers[offerIndex].price);
-
-        // Collect the inventory positions of every treasure worth enough to pay with.
-        const std::vector<Item>& inventory = player.getInventory();
-        std::vector<std::size_t> payable;
-
-        for (std::size_t i = 0; i < inventory.size(); ++i)
-        {
-            if (inventory[i].getType() == ItemType::Treasure && inventory[i].getValue() >= price)
-            {
-                payable.push_back(i);
-            }
-        }
-
-        if (payable.empty())
-        {
-            std::cout << "\nThe ghost shakes its head. You have no single treasure worth " << price << " gold or more.\n";
-            continue;
-        }
-
-        std::cout << "\nWhich treasure will you hand over?\n";
-
-        for (std::size_t i = 0; i < payable.size(); ++i)
-        {
-            std::cout << (i + 1) << ". " << inventory[payable[i]].getDescription() << "\n";
-        }
-
-        std::cout << "0. Cancel\n";
-
-        int payableCount = static_cast<int>(payable.size());
-        int payChoice = Input::readInt("Choose a treasure (0-" + std::to_string(payableCount) + "): ", 0, payableCount);
-
-        if (payChoice == 0)
-        {
-            continue;
-        }
-
-        std::size_t inventoryIndex = payable[static_cast<std::size_t>(payChoice - 1)];
-
-        // Copy the treasure before removing it, the same way useItem does,
-        // because the reference into the inventory stops being valid.
-        Item payment = inventory[inventoryIndex];
-        Item bought = trader.sell(offerIndex);
-
-        player.removeItem(inventoryIndex);
-        player.addItem(bought);
-
-        std::cout << "\nThe ghost takes the " << payment.getName() << " and slides the "
-                  << bought.getName() << " across the crate.\n";
-        std::cout << "You received: " << bought.getDescription() << "\n";
-    }
-
-    if (!trader.hasOffers())
-    {
-        std::cout << "\nThe ghost has nothing left to sell. It fades back into the crates.\n";
-        room.markFeatureUsed();
     }
 }
 
@@ -502,7 +433,7 @@ void Game::prayAtShrine(Player& player, Dungeon& dungeon, Room& room)
     std::cout << "3. Show me the way - reveal every room on the map\n";
     std::cout << "4. Not yet         - leave and come back later\n";
 
-    int choice = Input::readInt("Choose a blessing (1-4): ", 1, 4);
+    int choice = Input::readChoice("Choose a blessing", 1, 4);
 
     if (choice == 4)
     {
@@ -578,15 +509,7 @@ void Game::movePlayer(Player& player, Dungeon& dungeon)
     int row = player.getRow();
     int col = player.getCol();
 
-    // Show what is in each direction so the player is not guessing into walls.
-    std::cout << "\nWhich direction?\n";
-    std::cout << "1. North - " << describeExit(dungeon, row - 1, col) << "\n";
-    std::cout << "2. South - " << describeExit(dungeon, row + 1, col) << "\n";
-    std::cout << "3. East  - " << describeExit(dungeon, row, col + 1) << "\n";
-    std::cout << "4. West  - " << describeExit(dungeon, row, col - 1) << "\n";
-    std::cout << "5. Stay here\n";
-
-    int choice = Input::readInt("Choose a direction (1-5): ", 1, 5);
+    int choice = chooseDirection(dungeon, row, col);
 
     if (choice == 5)
     {
@@ -625,29 +548,76 @@ void Game::movePlayer(Player& player, Dungeon& dungeon)
         return;
     }
 
-    // Remember where we came from in case the player runs from a fight.
+    enterRoom(player, dungeon, newRow, newCol);
+}
+
+int Game::chooseDirection(const Dungeon& dungeon, int row, int col) const
+{
+    // Show what is in each direction so the player is not guessing into walls.
+    std::cout << "\nWhich direction?\n";
+    std::cout << "1. North - " << describeExit(dungeon, row - 1, col) << "\n";
+    std::cout << "2. South - " << describeExit(dungeon, row + 1, col) << "\n";
+    std::cout << "3. East  - " << describeExit(dungeon, row, col + 1) << "\n";
+    std::cout << "4. West  - " << describeExit(dungeon, row, col - 1) << "\n";
+    std::cout << "5. Stay here\n";
+
+    return Input::readChoice("Choose a direction", 1, 5);
+}
+
+void Game::enterRoom(Player& player, Dungeon& dungeon, int row, int col)
+{
+    // Remember where the player came from in case they run from a fight.
     int previousRow = player.getRow();
     int previousCol = player.getCol();
 
-    player.setPosition(newRow, newCol);
+    player.setPosition(row, col);
     player.countMove();
 
-    Room& room = dungeon.getRoom(newRow, newCol);
+    Room& room = dungeon.getRoom(row, col);
     room.markVisited();
     describeRoom(room);
 
-    if (room.hasLivingEnemy())
+    if (!room.hasLivingEnemy())
     {
-        // getEnemy() returns a pointer; *enemy gives fight() the real Enemy object.
-        Enemy* enemy = room.getEnemy();
-        bool foughtToTheEnd = fight(player, *enemy);
-
-        if (!foughtToTheEnd)
-        {
-            player.setPosition(previousRow, previousCol);
-            std::cout << "You retreat to the " << dungeon.getRoom(previousRow, previousCol).getName() << ".\n";
-        }
+        return;
     }
+
+    // getEnemy() returns a pointer; *enemy gives Combat the real Enemy object.
+    Enemy* enemy = room.getEnemy();
+    Combat combat(player, *enemy);
+    FightResult result = combat.run();
+
+    if (result == FightResult::PlayerRan)
+    {
+        player.setPosition(previousRow, previousCol);
+        std::cout << "You retreat to the " << dungeon.getRoom(previousRow, previousCol).getName() << ".\n";
+    }
+    else if (result == FightResult::PlayerWon)
+    {
+        dropLoot(*enemy, room);
+    }
+}
+
+void Game::dropLoot(Enemy& enemy, Room& room)
+{
+    std::vector<Item> drops = enemy.rollDrops();
+
+    if (drops.empty())
+    {
+        return;
+    }
+
+    std::cout << "\nThe " << enemy.getName() << " leaves something behind:\n";
+
+    for (const Item& item : drops)
+    {
+        // The drop lands on the floor, so Pick up items works on it the
+        // same way it does for anything else in the room.
+        room.addItem(item);
+        std::cout << "  - " << item.getDescription() << "\n";
+    }
+
+    std::cout << "Use Pick up items to take it.\n";
 }
 
 std::string Game::describeExit(const Dungeon& dungeon, int row, int col) const
@@ -686,6 +656,18 @@ std::string Game::describeExit(const Dungeon& dungeon, int row, int col) const
     return room.getName();
 }
 
+void Game::triggerTrap(Player& player, Room& room)
+{
+    int trapDamage = room.getTrapDamage();
+    player.takeDamage(trapDamage);
+    room.disarmTrap();
+
+    std::cout << "\nA trap goes off as you reach down: " << room.getTrapDescription() << "!\n";
+    std::cout << "You take " << trapDamage << " damage. Health: "
+              << player.getHealth() << "/" << player.getMaxHealth() << "\n";
+    std::cout << "(Look around before picking things up to spot traps.)\n";
+}
+
 void Game::pickUpItems(Player& player, Room& room)
 {
     if (!room.hasItems())
@@ -697,14 +679,7 @@ void Game::pickUpItems(Player& player, Room& room)
     // Grabbing things without looking around first sets off the room's trap.
     if (room.hasArmedTrap())
     {
-        int trapDamage = room.getTrapDamage();
-        player.takeDamage(trapDamage);
-        room.disarmTrap();
-
-        std::cout << "\nA trap goes off as you reach down: " << room.getTrapDescription() << "!\n";
-        std::cout << "You take " << trapDamage << " damage. Health: "
-                  << player.getHealth() << "/" << player.getMaxHealth() << "\n";
-        std::cout << "(Look around before picking things up to spot traps.)\n";
+        triggerTrap(player, room);
 
         if (!player.isAlive())
         {
@@ -733,132 +708,4 @@ void Game::pickUpItems(Player& player, Room& room)
             std::cout << "You picked up: " << item.getDescription() << "\n";
         }
     }
-}
-
-bool Game::useItem(Player& player)
-{
-    const std::vector<Item>& inventory = player.getInventory();
-
-    if (inventory.empty())
-    {
-        std::cout << "\nYour inventory is empty.\n";
-        return false;
-    }
-
-    std::cout << "\nWhich item do you want to use?\n";
-
-    for (std::size_t i = 0; i < inventory.size(); ++i)
-    {
-        std::cout << (i + 1) << ". " << inventory[i].getDescription() << "\n";
-    }
-
-    std::cout << "0. Cancel\n";
-
-    int itemCount = static_cast<int>(inventory.size());
-    int choice = Input::readInt("Choose an item (0-" + std::to_string(itemCount) + "): ", 0, itemCount);
-
-    if (choice == 0)
-    {
-        return false;
-    }
-
-    // The menu starts at 1 but the vector starts at 0.
-    std::size_t index = static_cast<std::size_t>(choice - 1);
-
-    // Copy the item before changing the inventory. A reference into the
-    // vector would stop being valid once the item is removed.
-    Item chosen = inventory[index];
-
-    if (chosen.getType() == ItemType::Potion)
-    {
-        if (player.getHealth() == player.getMaxHealth())
-        {
-            std::cout << "\nYou are already at full health, so you keep the " << chosen.getName() << ".\n";
-            return false;
-        }
-
-        int healthRestored = player.heal(chosen.getValue());
-        player.removeItem(index);
-
-        std::cout << "\nYou drink the " << chosen.getName() << " and recover " << healthRestored
-                  << " health. Health: " << player.getHealth() << "/" << player.getMaxHealth() << "\n";
-        return true;
-    }
-
-    if (chosen.getType() == ItemType::Weapon)
-    {
-        std::cout << "\nThe " << chosen.getName() << " is already in your hand. Your best weapon is used automatically.\n";
-    }
-    else
-    {
-        std::cout << "\nThe " << chosen.getName() << " is treasure. It cannot be used.\n";
-    }
-
-    return false;
-}
-
-bool Game::fight(Player& player, Enemy& enemy)
-{
-    std::cout << "\n*** The " << enemy.getName() << " attacks! ***\n";
-
-    while (player.isAlive() && enemy.isAlive())
-    {
-        std::cout << "\nYour health: " << player.getHealth() << "/" << player.getMaxHealth()
-                  << "   " << enemy.getName() << " health: " << enemy.getHealth() << "\n";
-        std::cout << "1. Attack\n";
-        std::cout << "2. Use item\n";
-        std::cout << "3. Run back the way you came\n";
-
-        int choice = Input::readInt("Choose an action (1-3): ", 1, 3);
-
-        if (choice == 3)
-        {
-            std::cout << "\nYou break away from the fight.\n";
-            return false;
-        }
-
-        if (choice == 2)
-        {
-            bool drankPotion = useItem(player);
-
-            if (!drankPotion)
-            {
-                // Nothing was used, so the turn is not spent. Show the menu again.
-                continue;
-            }
-
-            // Drinking a potion takes the turn, so the enemy still attacks below.
-        }
-        else
-        {
-            int damageDealt = rollDamage(player.getAttackPower());
-            enemy.takeDamage(damageDealt);
-            std::cout << "\nYou hit the " << enemy.getName() << " for " << damageDealt << " damage.\n";
-
-            if (!enemy.isAlive())
-            {
-                std::cout << "The " << enemy.getName() << " collapses. You won the fight!\n";
-                break;
-            }
-        }
-
-        int damageTaken = rollDamage(enemy.getAttackPower());
-        player.takeDamage(damageTaken);
-        std::cout << "The " << enemy.getName() << " hits you for " << damageTaken << " damage.\n";
-    }
-
-    return true;
-}
-
-int Game::rollDamage(int attackPower) const
-{
-    int damage = Random::range(attackPower - 1, attackPower + 1);
-
-    // A very weak attacker could roll 0, and a hit should always do something.
-    if (damage < 1)
-    {
-        damage = 1;
-    }
-
-    return damage;
 }

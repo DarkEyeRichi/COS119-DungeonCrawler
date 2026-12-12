@@ -57,7 +57,7 @@ private:
     void buildLayout();
 
     // Creates an Enemy on the heap, remembers it for cleanup, and returns it.
-    Enemy* createEnemy(const std::string& name, int health, int attackPower);
+    Enemy* createEnemy(const std::string& name, int health, int attackPower, EnemyTrait trait);
 
     std::vector<std::vector<Room>> m_grid;
     std::vector<Enemy*> m_enemies;

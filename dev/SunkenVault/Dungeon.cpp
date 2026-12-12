@@ -62,9 +62,9 @@ const Room& Dungeon::getRoom(int row, int col) const
     return m_grid[row][col];
 }
 
-Enemy* Dungeon::createEnemy(const std::string& name, int health, int attackPower)
+Enemy* Dungeon::createEnemy(const std::string& name, int health, int attackPower, EnemyTrait trait)
 {
-    Enemy* enemy = new Enemy(name, health, attackPower);
+    Enemy* enemy = new Enemy(name, health, attackPower, trait);
     m_enemies.push_back(enemy);
     return enemy;
 }
@@ -81,7 +81,7 @@ void Dungeon::buildLayout()
     // Row 0
     m_grid[0][0] = Room("Entry Hall", "Cold water drips from the ceiling. The stairs behind you have collapsed.");
     m_grid[0][1] = Room("Dripping Corridor", "A narrow passage. Something skitters in the dark to the south.");
-    m_grid[0][3] = Room("Flooded Cell", "Ankle-deep water covers the floor of an old prison cell.");
+    m_grid[0][3] = Room("Flooded Cell", "Ankle-deep water covers the floor of an old prison cell. Something pale moves under it.");
 
     // Row 1
     m_grid[1][0] = Room("Old Armory", "Empty weapon racks line the walls. Most of the steel rusted away long ago.");
@@ -136,10 +136,27 @@ void Dungeon::buildLayout()
     m_trader.addOffer(Item("Strong Potion", ItemType::Potion, 20), 25);
     m_trader.addOffer(Item("Smuggler's Cutlass", ItemType::Weapon, 5), 40);
 
-    // Enemies guarding rooms
-    m_grid[1][1].setEnemy(createEnemy("Vault Rat", 8, 2));
-    m_grid[2][1].setEnemy(createEnemy("Drowned Guard", 14, 4));
-    m_grid[3][2].setEnemy(createEnemy("Vault Warden", 22, 5));
+    // Enemies guarding rooms. Each one has a different trait, so each fight
+    // needs a different plan. The numbers are health and attack power.
+    //
+    // createEnemy returns a pointer, so -> is used to call addDrop on the
+    // enemy it points to. The number after each drop is its chance out of 100.
+    Enemy* rat = createEnemy("Vault Rat", 8, 2, EnemyTrait::Quick);
+    rat->addDrop(Item("Tarnished Coin", ItemType::Treasure, 5), 50);
+    m_grid[1][1].setEnemy(rat);
+
+    Enemy* guard = createEnemy("Drowned Guard", 14, 4, EnemyTrait::Armored);
+    guard->addDrop(Item("Small Potion", ItemType::Potion, 10), 100);
+    guard->addDrop(Item("Guard's Signet", ItemType::Treasure, 20), 50);
+    m_grid[2][1].setEnemy(guard);
+
+    Enemy* leech = createEnemy("Bloated Leech", 10, 3, EnemyTrait::Draining);
+    leech->addDrop(Item("Strong Potion", ItemType::Potion, 20), 100);
+    m_grid[0][3].setEnemy(leech);
+
+    Enemy* warden = createEnemy("Vault Warden", 22, 5, EnemyTrait::Enraged);
+    warden->addDrop(Item("Warden's Seal", ItemType::Treasure, 30), 100);
+    m_grid[3][2].setEnemy(warden);
 
     m_startRow = 0;
     m_startCol = 0;
