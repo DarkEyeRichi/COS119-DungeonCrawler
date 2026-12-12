@@ -58,7 +58,25 @@ Add more enemy types that behave differently, then critical hits and misses and 
 
 ### Week 3
 
-Stay tuned, this stand up is coming soon...
+⚙️ **Overview**
+
+I worked on combat and on cleaning up the code. Each enemy now has a trait that changes how it fights: the Vault Rat is hard to hit, the Drowned Guard has armor, a new Bloated Leech heals when it bites, and the Vault Warden hits harder when it is hurt. Attacks can miss or land as a critical hit for double damage, and a beaten enemy can drop an item. Before adding any of that I moved the fight out of `Game` and into its own `Combat` class.
+
+🔧 **Improvements**
+
+Most of the work was refactoring. `Game.cpp` was 864 lines and held the fights, the Use item menu and the whole trading conversation. Fights are now in `Combat`, Use item is in `InventoryMenu` and trading is in `TradeMenu`. I split `playGame`, `movePlayer` and `showScore` into smaller functions, so the longest function in `Game` went from 104 lines to 46. The win and the defeat used to repeat the same code and now both call `finishRun`. Every menu prompt goes through one new function, `Input::readChoice`, that builds the text "(1-5)" from the same range it checks. Input validation now tells the player what was wrong: `2abc` is repeated back with how many of its characters could be read as a number.
+
+🌵 **Challenges**
+
+Moving the fight into `Combat` meant it could no longer reach the Use item menu, because that was a private function of `Game`. I gave that menu its own file that both can use. Testing was harder too. An attack can miss now, so a fight has no fixed length and a single run proves nothing. I ran the full route 100 times and counted the messages to check that the misses, critical hits and drops matched the chances in the code. I also had to make sure the game could still be won, so I ran the shortest route 60 times with each background. The Smuggler wins 54 of 60 when only attacking and 59 of 60 when healing first.
+
+🏆 **Accomplishments**
+
+I leveled up on refactoring without changing what the program does. I moved one thing at a time, rebuilt, and replayed the same scripts before the next change, so a mistake could only be in the last thing I touched. I also learned to return a small struct from a function (`AttackRoll`) and to use an `enum class` for a result so the code reads `FightResult::PlayerRan` and not `false`.
+
+🔮 **Next Steps**
+
+Before Week 4 I plan to design the save file and start Save and Load with File I/O, so a run and the best score are not lost when the program closes. I also want to keep the name of the Vault Crown in one place, because the win check and the dungeon both type it. After that it is a last round of testing and cleanup for the final milestone.
 
 ### Week 4
 
