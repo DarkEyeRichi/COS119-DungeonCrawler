@@ -1,6 +1,17 @@
 #pragma once
 
+#include "Item.h"
+
 #include <string>
+#include <vector>
+
+// Something an enemy may leave behind when it is defeated, and the chance
+// out of 100 that it does.
+struct EnemyDrop
+{
+    Item item;
+    int chance;
+};
 
 // What makes one kind of enemy fight differently from the others.
 enum class EnemyTrait
@@ -50,10 +61,19 @@ public:
     // Returns how much health it got back, which is 0 for other enemies.
     int drainHealth();
 
+    // Gives the enemy something to leave behind when it is defeated.
+    // The chance is out of 100, so 100 means it always drops.
+    void addDrop(const Item& item, int chance);
+
+    // Rolls for every drop and returns the items that fell. The list is
+    // emptied afterwards, so an enemy can never drop its items twice.
+    std::vector<Item> rollDrops();
+
 private:
     std::string m_name;
     int m_health;
     int m_maxHealth;
     int m_attackPower;
     EnemyTrait m_trait;
+    std::vector<EnemyDrop> m_drops;
 };

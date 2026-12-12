@@ -71,6 +71,8 @@ void Game::showHowToPlay() const
     std::cout << "  you and for the enemy.\n";
     std::cout << "- Each kind of enemy fights differently. One is hard to hit, one wears armor,\n";
     std::cout << "  one heals itself and one hits harder when it is hurt. The fight tells you which.\n";
+    std::cout << "- A beaten enemy can leave something behind. Some drops are certain and some\n";
+    std::cout << "  are down to luck. Use Pick up items to take them.\n";
     std::cout << "- Pick up items you find. A weapon in your inventory raises your attack.\n";
     std::cout << "- Look around searches the room. It can find hidden treasure, and it spots\n";
     std::cout << "  traps before they go off. Grabbing items without looking first is a risk.\n";
@@ -657,7 +659,33 @@ void Game::movePlayer(Player& player, Dungeon& dungeon)
             player.setPosition(previousRow, previousCol);
             std::cout << "You retreat to the " << dungeon.getRoom(previousRow, previousCol).getName() << ".\n";
         }
+        else if (result == FightResult::PlayerWon)
+        {
+            dropLoot(*enemy, room);
+        }
     }
+}
+
+void Game::dropLoot(Enemy& enemy, Room& room)
+{
+    std::vector<Item> drops = enemy.rollDrops();
+
+    if (drops.empty())
+    {
+        return;
+    }
+
+    std::cout << "\nThe " << enemy.getName() << " leaves something behind:\n";
+
+    for (const Item& item : drops)
+    {
+        // The drop lands on the floor, so Pick up items works on it the
+        // same way it does for anything else in the room.
+        room.addItem(item);
+        std::cout << "  - " << item.getDescription() << "\n";
+    }
+
+    std::cout << "Use Pick up items to take it.\n";
 }
 
 std::string Game::describeExit(const Dungeon& dungeon, int row, int col) const

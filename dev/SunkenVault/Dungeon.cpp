@@ -138,10 +138,25 @@ void Dungeon::buildLayout()
 
     // Enemies guarding rooms. Each one has a different trait, so each fight
     // needs a different plan. The numbers are health and attack power.
-    m_grid[1][1].setEnemy(createEnemy("Vault Rat", 8, 2, EnemyTrait::Quick));
-    m_grid[2][1].setEnemy(createEnemy("Drowned Guard", 14, 4, EnemyTrait::Armored));
-    m_grid[0][3].setEnemy(createEnemy("Bloated Leech", 10, 3, EnemyTrait::Draining));
-    m_grid[3][2].setEnemy(createEnemy("Vault Warden", 22, 5, EnemyTrait::Enraged));
+    //
+    // createEnemy returns a pointer, so -> is used to call addDrop on the
+    // enemy it points to. The number after each drop is its chance out of 100.
+    Enemy* rat = createEnemy("Vault Rat", 8, 2, EnemyTrait::Quick);
+    rat->addDrop(Item("Tarnished Coin", ItemType::Treasure, 5), 50);
+    m_grid[1][1].setEnemy(rat);
+
+    Enemy* guard = createEnemy("Drowned Guard", 14, 4, EnemyTrait::Armored);
+    guard->addDrop(Item("Small Potion", ItemType::Potion, 10), 100);
+    guard->addDrop(Item("Guard's Signet", ItemType::Treasure, 20), 50);
+    m_grid[2][1].setEnemy(guard);
+
+    Enemy* leech = createEnemy("Bloated Leech", 10, 3, EnemyTrait::Draining);
+    leech->addDrop(Item("Strong Potion", ItemType::Potion, 20), 100);
+    m_grid[0][3].setEnemy(leech);
+
+    Enemy* warden = createEnemy("Vault Warden", 22, 5, EnemyTrait::Enraged);
+    warden->addDrop(Item("Warden's Seal", ItemType::Treasure, 30), 100);
+    m_grid[3][2].setEnemy(warden);
 
     m_startRow = 0;
     m_startCol = 0;

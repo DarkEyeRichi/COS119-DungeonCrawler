@@ -1,5 +1,7 @@
 #include "Enemy.h"
 
+#include "Random.h"
+
 // The numbers behind each trait. They are in one place so a trait can be
 // made stronger or weaker without hunting through the code.
 const int QUICK_DODGE_CHANCE = 20;
@@ -133,4 +135,26 @@ int Enemy::drainHealth()
     }
 
     return m_health - healthBefore;
+}
+
+void Enemy::addDrop(const Item& item, int chance)
+{
+    m_drops.push_back(EnemyDrop{ item, chance });
+}
+
+std::vector<Item> Enemy::rollDrops()
+{
+    std::vector<Item> dropped;
+
+    for (const EnemyDrop& drop : m_drops)
+    {
+        // A chance of 100 always passes, because the roll is never above 100.
+        if (Random::range(1, 100) <= drop.chance)
+        {
+            dropped.push_back(drop.item);
+        }
+    }
+
+    m_drops.clear();
+    return dropped;
 }
