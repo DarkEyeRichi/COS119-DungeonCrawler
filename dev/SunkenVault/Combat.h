@@ -11,6 +11,14 @@ enum class FightResult
     PlayerRan
 };
 
+// What happened when one attack was rolled.
+struct AttackRoll
+{
+    bool hit;
+    bool critical;
+    int damage;
+};
+
 // One fight between the player and one enemy. It shows the fight menu and
 // takes turns until someone is defeated or the player runs.
 class Combat
@@ -32,6 +40,10 @@ private:
 
     // One attack by the enemy against the player.
     void enemyAttack();
+
+    // Rolls one attack for either side: first whether it misses, then the
+    // damage, then whether it is a critical hit. Both chances are out of 100.
+    AttackRoll rollAttack(int attackPower, int missChance, int criticalChance) const;
 
     // Works out the damage for one hit: the attack power give or take 1,
     // and never less than 1.

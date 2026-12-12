@@ -41,7 +41,7 @@ std::string Enemy::getTraitDescription() const
 {
     if (m_trait == EnemyTrait::Quick)
     {
-        return "It is quick on its feet. Your attacks miss it more often.";
+        return "It is quick on its feet. Your attacks miss it far more often.";
     }
 
     if (m_trait == EnemyTrait::Armored)
