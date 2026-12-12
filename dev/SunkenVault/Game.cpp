@@ -8,6 +8,10 @@
 #include <string>
 #include <vector>
 
+// The longest name the player can type. It keeps the menus and the run
+// summary on one line.
+const std::size_t MAX_NAME_LENGTH = 20;
+
 void Game::run()
 {
     bool running = true;
@@ -84,7 +88,7 @@ void Game::showHowToPlay() const
 
 void Game::playGame()
 {
-    std::string name = Input::readLine("\nWhat is your name, explorer? ");
+    std::string name = Input::readLine("\nWhat is your name, explorer? ", MAX_NAME_LENGTH);
     Background background = chooseBackground();
 
     Player player(name, background);
