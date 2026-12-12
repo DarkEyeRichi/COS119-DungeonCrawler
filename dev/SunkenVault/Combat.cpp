@@ -23,15 +23,7 @@ Combat::Combat(Player& player, Enemy& enemy)
 
 FightResult Combat::run()
 {
-    std::cout << "\n*** The " << m_enemy.getName() << " attacks! ***\n";
-
-    // Warn the player about what this kind of enemy does before the first turn.
-    std::string traitDescription = m_enemy.getTraitDescription();
-
-    if (!traitDescription.empty())
-    {
-        std::cout << traitDescription << "\n";
-    }
+    showOpening();
 
     while (m_player.isAlive() && m_enemy.isAlive())
     {
@@ -45,38 +37,47 @@ FightResult Combat::run()
             return FightResult::PlayerRan;
         }
 
-        if (choice == 2)
+        // Attacking always uses the turn. Use item only uses it when a
+        // potion was actually drunk, so cancelling costs nothing.
+        bool turnUsed = true;
+
+        if (choice == 1)
         {
-            bool drankPotion = InventoryMenu::useItem(m_player);
-
-            if (!drankPotion)
-            {
-                // Nothing was used, so the turn is not spent. Show the menu again.
-                continue;
-            }
-
-            // Drinking a potion takes the turn, so the enemy still attacks below.
+            playerAttack();
         }
         else
         {
-            playerAttack();
-
-            if (!m_enemy.isAlive())
-            {
-                std::cout << "The " << m_enemy.getName() << " collapses. You won the fight!\n";
-                return FightResult::PlayerWon;
-            }
+            turnUsed = InventoryMenu::useItem(m_player);
         }
 
-        enemyAttack();
+        // The enemy only answers if the turn was used and it is still standing.
+        if (turnUsed && m_enemy.isAlive())
+        {
+            enemyAttack();
+        }
     }
 
+    // The loop ends when one side is out of health.
     if (m_player.isAlive())
     {
+        std::cout << "The " << m_enemy.getName() << " collapses. You won the fight!\n";
         return FightResult::PlayerWon;
     }
 
     return FightResult::PlayerLost;
+}
+
+void Combat::showOpening() const
+{
+    std::cout << "\n*** The " << m_enemy.getName() << " attacks! ***\n";
+
+    // Warn the player about what this kind of enemy does before the first turn.
+    std::string traitDescription = m_enemy.getTraitDescription();
+
+    if (!traitDescription.empty())
+    {
+        std::cout << traitDescription << "\n";
+    }
 }
 
 void Combat::showStatus() const
@@ -98,15 +99,7 @@ void Combat::playerAttack()
 
     if (!roll.hit)
     {
-        if (dodgeChance > 0)
-        {
-            std::cout << "\nThe " << m_enemy.getName() << " darts aside. Your attack misses.\n";
-        }
-        else
-        {
-            std::cout << "\nYou swing at the " << m_enemy.getName() << " and miss.\n";
-        }
-
+        showPlayerMiss();
         return;
     }
 
@@ -135,6 +128,20 @@ void Combat::playerAttack()
     if (!wasEnraged && m_enemy.isEnraged())
     {
         std::cout << "The " << m_enemy.getName() << " roars. It is badly hurt and hits harder now!\n";
+    }
+}
+
+void Combat::showPlayerMiss() const
+{
+    // A quick enemy gets the credit for the miss. Against the others the
+    // player simply missed.
+    if (m_enemy.getDodgeChance() > 0)
+    {
+        std::cout << "\nThe " << m_enemy.getName() << " darts aside. Your attack misses.\n";
+    }
+    else
+    {
+        std::cout << "\nYou swing at the " << m_enemy.getName() << " and miss.\n";
     }
 }
 

@@ -32,11 +32,17 @@ public:
     FightResult run();
 
 private:
+    // Prints who is attacking and the warning about the enemy's trait.
+    void showOpening() const;
+
     // Prints both health totals and the three fight choices.
     void showStatus() const;
 
     // One attack by the player against the enemy.
     void playerAttack();
+
+    // Prints the message for a player attack that missed.
+    void showPlayerMiss() const;
 
     // One attack by the enemy against the player.
     void enemyAttack();
