@@ -4,12 +4,12 @@
 #include "Enemy.h"
 #include "Player.h"
 #include "Room.h"
-#include "Trader.h"
 
 #include <string>
 
-// Runs the menus and connects the Player, Dungeon and Rooms. Fights are
-// handed to the Combat class and the Use item menu to InventoryMenu.
+// Runs the main menu and one run of the dungeon, and connects the Player,
+// the Dungeon and the Rooms. Fights are handed to the Combat class, the
+// Use item menu to InventoryMenu and trading to TradeMenu.
 class Game
 {
 public:
@@ -17,30 +17,55 @@ public:
     void run();
 
 private:
+    // --- Main menu ---
     void showTitle() const;
     void showHowToPlay() const;
 
-    // One full play session, from naming the character to quitting or dying.
+    // --- One run ---
+
+    // One full run, from naming the character to winning, dying or quitting.
     void playGame();
 
     // Shows the three backgrounds with what each one changes and returns
     // the one the player picks.
     Background chooseBackground() const;
 
+    // Prints the game menu for this room and returns the player's choice.
+    int chooseGameAction(const Player& player, const Room& room) const;
+
+    // Carries out one choice from the game menu.
+    // Returns false when the player quits the run.
+    bool doGameAction(int choice, Player& player, Dungeon& dungeon, Room& room);
+
     // Asks the player to confirm before a run is abandoned.
     // Returns true only when they choose to quit.
     bool confirmQuit() const;
 
-    // Lists the treasure the player ended the run with, adds the speed bonus
-    // for a win, and prints the run summary. Shown after a win and after a
-    // defeat. Returns the final score.
-    int showScore(const Player& player, const Dungeon& dungeon, bool won) const;
+    // --- End of a run ---
+
+    // Shows the score and the run summary, updates the best score and
+    // waits for Enter. Used after a win and after a defeat.
+    void finishRun(const Player& player, const Dungeon& dungeon, bool won);
+
+    // The bonus for winning in few moves. It is 0 after a defeat.
+    int getSpeedBonus(const Player& player, bool won) const;
+
+    // Lists the treasure the player ended the run with and the total score.
+    void showScore(const Player& player, int speedBonus, bool won) const;
+
+    // Rooms explored, enemies beaten, moves taken and journal pages found.
+    void showRunSummary(const Player& player, const Dungeon& dungeon) const;
 
     // Compares a finished run with the best one so far and remembers the higher score.
     void recordScore(int score);
 
+    // --- Rooms ---
+
     // Prints the room text, any enemy standing in it, and items on the floor.
     void describeRoom(const Room& room) const;
+
+    // Adds a line about the shrine or the trader when the room has one.
+    void describeFeature(const Room& room) const;
 
     // Describes the room and then searches it. A search makes any trap safe
     // and moves hidden items onto the floor where they can be picked up.
@@ -57,26 +82,34 @@ private:
     // whole map. The shrine only answers once in a run.
     void prayAtShrine(Player& player, Dungeon& dungeon, Room& room);
 
-    // Lets the player swap treasure for the ghost's goods. One treasure pays
-    // for one item and no change is given.
-    void tradeWithGhost(Player& player, Trader& trader, Room& room);
-
-    // What the ghost asks this player for an offer. Smugglers pay less.
-    int getTradePrice(const Player& player, int basePrice) const;
+    // --- Moving ---
 
     // Asks for a direction, checks it is allowed, and moves the player.
-    // Walking into a room with an enemy starts a fight.
     void movePlayer(Player& player, Dungeon& dungeon);
+
+    // Prints the Move menu for the room at this position and returns the choice.
+    int chooseDirection(const Dungeon& dungeon, int row, int col) const;
 
     // Text shown next to a direction in the Move menu: the room name if the
     // player has been there, "unexplored" if not, or why the way is blocked.
     std::string describeExit(const Dungeon& dungeon, int row, int col) const;
 
+    // Puts the player in the room at this position and describes it. An
+    // enemy in the room starts a fight. Running from it sends the player
+    // back to the room they came from.
+    void enterRoom(Player& player, Dungeon& dungeon, int row, int col);
+
     // Puts whatever a beaten enemy dropped onto the floor of its room.
     void dropLoot(Enemy& enemy, Room& room);
 
+    // --- Items ---
+
     // Moves every item from the room floor into the player's inventory.
+    // An armed trap goes off first.
     void pickUpItems(Player& player, Room& room);
+
+    // Sets off the room's trap, hurts the player and leaves the trap safe.
+    void triggerTrap(Player& player, Room& room);
 
     // The best score since the program started. A Game object lives for the
     // whole session, so this is kept from one run to the next. It is lost

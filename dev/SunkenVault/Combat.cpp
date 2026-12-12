@@ -37,7 +37,7 @@ FightResult Combat::run()
     {
         showStatus();
 
-        int choice = Input::readInt("Choose an action (1-3): ", 1, 3);
+        int choice = Input::readChoice("Choose an action", 1, 3);
 
         if (choice == 3)
         {

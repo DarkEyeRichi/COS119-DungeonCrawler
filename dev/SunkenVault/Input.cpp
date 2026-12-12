@@ -111,6 +111,12 @@ int Input::readInt(const std::string& prompt, int minValue, int maxValue)
     }
 }
 
+int Input::readChoice(const std::string& label, int minValue, int maxValue)
+{
+    std::string prompt = label + " (" + std::to_string(minValue) + "-" + std::to_string(maxValue) + "): ";
+    return readInt(prompt, minValue, maxValue);
+}
+
 std::string Input::readLine(const std::string& prompt, std::size_t maxLength)
 {
     while (true)

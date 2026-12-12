@@ -27,7 +27,7 @@ bool InventoryMenu::useItem(Player& player)
     std::cout << "0. Cancel\n";
 
     int itemCount = static_cast<int>(inventory.size());
-    int choice = Input::readInt("Choose an item (0-" + std::to_string(itemCount) + "): ", 0, itemCount);
+    int choice = Input::readChoice("Choose an item", 0, itemCount);
 
     if (choice == 0)
     {
