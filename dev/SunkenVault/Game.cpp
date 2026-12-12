@@ -67,6 +67,8 @@ void Game::showHowToPlay() const
     std::cout << "- The Move menu shows what lies in each direction before you choose.\n";
     std::cout << "- Some rooms are guarded. You can attack or run back the way you came.\n";
     std::cout << "- Every hit does a little more or less damage, so no two fights go the same way.\n";
+    std::cout << "- Each kind of enemy fights differently. One is hard to hit, one wears armor,\n";
+    std::cout << "  one heals itself and one hits harder when it is hurt. The fight tells you which.\n";
     std::cout << "- Pick up items you find. A weapon in your inventory raises your attack.\n";
     std::cout << "- Look around searches the room. It can find hidden treasure, and it spots\n";
     std::cout << "  traps before they go off. Grabbing items without looking first is a risk.\n";
