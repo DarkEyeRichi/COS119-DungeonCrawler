@@ -1,8 +1,9 @@
 #include "Game.h"
 
+#include "Combat.h"
 #include "Input.h"
+#include "InventoryMenu.h"
 #include "Item.h"
-#include "Random.h"
 
 #include <iostream>
 #include <string>
@@ -147,7 +148,7 @@ void Game::playGame()
             pickUpItems(player, currentRoom);
             break;
         case 4:
-            useItem(player);
+            InventoryMenu::useItem(player);
             break;
         case 5:
             player.printStatus();
@@ -475,8 +476,8 @@ void Game::tradeWithGhost(Player& player, Trader& trader, Room& room)
 
         std::size_t inventoryIndex = payable[static_cast<std::size_t>(payChoice - 1)];
 
-        // Copy the treasure before removing it, the same way useItem does,
-        // because the reference into the inventory stops being valid.
+        // Copy the treasure before removing it, the same way the Use item
+        // menu does, because the reference into the inventory stops being valid.
         Item payment = inventory[inventoryIndex];
         Item bought = trader.sell(offerIndex);
 
@@ -642,11 +643,12 @@ void Game::movePlayer(Player& player, Dungeon& dungeon)
 
     if (room.hasLivingEnemy())
     {
-        // getEnemy() returns a pointer; *enemy gives fight() the real Enemy object.
+        // getEnemy() returns a pointer; *enemy gives Combat the real Enemy object.
         Enemy* enemy = room.getEnemy();
-        bool foughtToTheEnd = fight(player, *enemy);
+        Combat combat(player, *enemy);
+        FightResult result = combat.run();
 
-        if (!foughtToTheEnd)
+        if (result == FightResult::PlayerRan)
         {
             player.setPosition(previousRow, previousCol);
             std::cout << "You retreat to the " << dungeon.getRoom(previousRow, previousCol).getName() << ".\n";
@@ -737,132 +739,4 @@ void Game::pickUpItems(Player& player, Room& room)
             std::cout << "You picked up: " << item.getDescription() << "\n";
         }
     }
-}
-
-bool Game::useItem(Player& player)
-{
-    const std::vector<Item>& inventory = player.getInventory();
-
-    if (inventory.empty())
-    {
-        std::cout << "\nYour inventory is empty.\n";
-        return false;
-    }
-
-    std::cout << "\nWhich item do you want to use?\n";
-
-    for (std::size_t i = 0; i < inventory.size(); ++i)
-    {
-        std::cout << (i + 1) << ". " << inventory[i].getDescription() << "\n";
-    }
-
-    std::cout << "0. Cancel\n";
-
-    int itemCount = static_cast<int>(inventory.size());
-    int choice = Input::readInt("Choose an item (0-" + std::to_string(itemCount) + "): ", 0, itemCount);
-
-    if (choice == 0)
-    {
-        return false;
-    }
-
-    // The menu starts at 1 but the vector starts at 0.
-    std::size_t index = static_cast<std::size_t>(choice - 1);
-
-    // Copy the item before changing the inventory. A reference into the
-    // vector would stop being valid once the item is removed.
-    Item chosen = inventory[index];
-
-    if (chosen.getType() == ItemType::Potion)
-    {
-        if (player.getHealth() == player.getMaxHealth())
-        {
-            std::cout << "\nYou are already at full health, so you keep the " << chosen.getName() << ".\n";
-            return false;
-        }
-
-        int healthRestored = player.heal(chosen.getValue());
-        player.removeItem(index);
-
-        std::cout << "\nYou drink the " << chosen.getName() << " and recover " << healthRestored
-                  << " health. Health: " << player.getHealth() << "/" << player.getMaxHealth() << "\n";
-        return true;
-    }
-
-    if (chosen.getType() == ItemType::Weapon)
-    {
-        std::cout << "\nThe " << chosen.getName() << " is already in your hand. Your best weapon is used automatically.\n";
-    }
-    else
-    {
-        std::cout << "\nThe " << chosen.getName() << " is treasure. It cannot be used.\n";
-    }
-
-    return false;
-}
-
-bool Game::fight(Player& player, Enemy& enemy)
-{
-    std::cout << "\n*** The " << enemy.getName() << " attacks! ***\n";
-
-    while (player.isAlive() && enemy.isAlive())
-    {
-        std::cout << "\nYour health: " << player.getHealth() << "/" << player.getMaxHealth()
-                  << "   " << enemy.getName() << " health: " << enemy.getHealth() << "\n";
-        std::cout << "1. Attack\n";
-        std::cout << "2. Use item\n";
-        std::cout << "3. Run back the way you came\n";
-
-        int choice = Input::readInt("Choose an action (1-3): ", 1, 3);
-
-        if (choice == 3)
-        {
-            std::cout << "\nYou break away from the fight.\n";
-            return false;
-        }
-
-        if (choice == 2)
-        {
-            bool drankPotion = useItem(player);
-
-            if (!drankPotion)
-            {
-                // Nothing was used, so the turn is not spent. Show the menu again.
-                continue;
-            }
-
-            // Drinking a potion takes the turn, so the enemy still attacks below.
-        }
-        else
-        {
-            int damageDealt = rollDamage(player.getAttackPower());
-            enemy.takeDamage(damageDealt);
-            std::cout << "\nYou hit the " << enemy.getName() << " for " << damageDealt << " damage.\n";
-
-            if (!enemy.isAlive())
-            {
-                std::cout << "The " << enemy.getName() << " collapses. You won the fight!\n";
-                break;
-            }
-        }
-
-        int damageTaken = rollDamage(enemy.getAttackPower());
-        player.takeDamage(damageTaken);
-        std::cout << "The " << enemy.getName() << " hits you for " << damageTaken << " damage.\n";
-    }
-
-    return true;
-}
-
-int Game::rollDamage(int attackPower) const
-{
-    int damage = Random::range(attackPower - 1, attackPower + 1);
-
-    // A very weak attacker could roll 0, and a hit should always do something.
-    if (damage < 1)
-    {
-        damage = 1;
-    }
-
-    return damage;
 }

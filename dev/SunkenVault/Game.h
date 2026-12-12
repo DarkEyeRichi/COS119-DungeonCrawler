@@ -1,14 +1,14 @@
 #pragma once
 
 #include "Dungeon.h"
-#include "Enemy.h"
 #include "Player.h"
 #include "Room.h"
 #include "Trader.h"
 
 #include <string>
 
-// Runs the menus and connects the Player, Dungeon, Rooms and Enemies.
+// Runs the menus and connects the Player, Dungeon and Rooms. Fights are
+// handed to the Combat class and the Use item menu to InventoryMenu.
 class Game
 {
 public:
@@ -64,6 +64,7 @@ private:
     int getTradePrice(const Player& player, int basePrice) const;
 
     // Asks for a direction, checks it is allowed, and moves the player.
+    // Walking into a room with an enemy starts a fight.
     void movePlayer(Player& player, Dungeon& dungeon);
 
     // Text shown next to a direction in the Move menu: the room name if the
@@ -72,18 +73,6 @@ private:
 
     // Moves every item from the room floor into the player's inventory.
     void pickUpItems(Player& player, Room& room);
-
-    // Lets the player choose an item from the inventory.
-    // Returns true only when a potion was actually drunk.
-    bool useItem(Player& player);
-
-    // Turn-based fight. Returns false if the player ran away,
-    // true if the fight ended with someone defeated.
-    bool fight(Player& player, Enemy& enemy);
-
-    // Works out the damage for one hit: the attack power give or take 1,
-    // and never less than 1.
-    int rollDamage(int attackPower) const;
 
     // The best score since the program started. A Game object lives for the
     // whole session, so this is kept from one run to the next. It is lost
