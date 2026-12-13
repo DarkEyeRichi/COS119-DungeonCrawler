@@ -95,6 +95,7 @@ Progress notes for **Sunken Vault**, a text-based dungeon crawler built as a Vis
 - `InventoryMenu` (the Use item menu) and `TradeMenu` (the conversation with the smuggler's ghost), each in its own `.h` and `.cpp` file.
 - `Input::readChoice`, which builds the prompt text from the same range it checks.
 - A 20 character limit on the player name.
+- **Difficulty:** after the background the player picks Low Tide (enemies have 3 less health and 1 less attack), Rising Tide (no change) or High Tide (4 more health and 1 more attack). Each setting is a `Difficulty` struct, in its own `.h` and `.cpp` file, and `DifficultyList::getAll` returns all three. The run summary shows the difficulty.
 
 ### Changed
 
@@ -107,7 +108,9 @@ Progress notes for **Sunken Vault**, a text-based dungeon crawler built as a Vis
 - **Numbers typed into the code became named constants:** the speed bonus, the smuggler's discount, the combat chances and the trait numbers.
 - **The fight screen** shows the enemy's health out of its maximum, and the fight loop no longer uses `continue`.
 - **The most treasure a run can end with** went from 310 to 365 gold because of the drops.
-- How to Play explains misses, critical hits, enemy traits and drops.
+- **`Dungeon` is built with a `Difficulty`.** `createEnemy` adds the setting's two numbers to every enemy, so the difficulty is applied in one place.
+- **The speed bonus depends on the difficulty.** It pays 2, 3 or 5 gold for every move under 25. It used to be a constant of 3.
+- How to Play explains misses, critical hits, enemy traits, drops and the difficulty.
 
 ### Tested
 

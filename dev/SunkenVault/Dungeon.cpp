@@ -4,8 +4,8 @@
 
 #include <iostream>
 
-Dungeon::Dungeon()
-    : m_startRow(0), m_startCol(0)
+Dungeon::Dungeon(const Difficulty& difficulty)
+    : m_difficulty(difficulty), m_startRow(0), m_startCol(0)
 {
     buildLayout();
 }
@@ -64,6 +64,22 @@ const Room& Dungeon::getRoom(int row, int col) const
 
 Enemy* Dungeon::createEnemy(const std::string& name, int health, int attackPower, EnemyTrait trait)
 {
+    // Every enemy goes through this function, so the difficulty only has
+    // to be applied here. On the normal setting both changes are 0.
+    health += m_difficulty.enemyHealthChange;
+    attackPower += m_difficulty.enemyAttackChange;
+
+    // An easier setting must never leave an enemy with nothing.
+    if (health < 1)
+    {
+        health = 1;
+    }
+
+    if (attackPower < 1)
+    {
+        attackPower = 1;
+    }
+
     Enemy* enemy = new Enemy(name, health, attackPower, trait);
     m_enemies.push_back(enemy);
     return enemy;
@@ -160,6 +176,11 @@ void Dungeon::buildLayout()
 
     m_startRow = 0;
     m_startCol = 0;
+}
+
+const Difficulty& Dungeon::getDifficulty() const
+{
+    return m_difficulty;
 }
 
 Trader& Dungeon::getTrader()

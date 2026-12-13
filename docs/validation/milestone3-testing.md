@@ -39,6 +39,7 @@ One script played a full winning run and, at each prompt, first sent these nine 
 |---|---|---|
 | Main menu (1-3) | 9 of 9 | Pass |
 | Background (1-3) | 9 of 9 | Pass |
+| Difficulty (1-3), added December 13 | 9 of 9 | Pass |
 | Game menu (0-7) | 9 of 9 | Pass |
 | Game menu, typing 8 in a room with no room action | Rejected | Pass |
 | Game menu, typing 8 at the shrine after it was used | Rejected | Pass |
@@ -150,6 +151,41 @@ A route with no sword and no healing, run 30 times.
 | Trade when no treasure is worth enough | The ghost refuses and the offers are shown again | Pass |
 | Shrine, Not yet | The shrine can still be used later | Pass |
 | Input closed in the middle of a run | "Input was closed. Exiting Sunken Vault." and a normal exit | Pass |
+
+## Run 10 - Difficulty (added December 13)
+
+Built again in Debug x64 after the change: 0 errors and 0 compiler warnings.
+
+The every-room route from Run 7 (Guard, 16 moves), 100 runs on each setting.
+
+| Setting | Wins | Enemy health shown in the fights (rat, leech, guard, warden) | Speed bonus line | Totals on a win |
+|---|---|---|---|---|
+| Low Tide | 100 of 100 | 5, 7, 11, 19 | 18 gold (2 for every move under 25) | 358, 363, 378, 383 |
+| Rising Tide | 99 of 100 | 8, 10, 14, 22 | 27 gold (3 for every move under 25) | 367, 372, 387, 392 |
+| High Tide | 76 of 100 | 12, 14, 18, 26 | 45 gold (5 for every move under 25) | 385, 390, 405, 410 |
+
+| What was checked | Expected | Result |
+|---|---|---|
+| Rising Tide | The same enemy numbers, the same damage and the same four totals as Run 5 to Run 7 | Pass |
+| Enemy normal hits on Low Tide | Rat 1 or 2. Leech 1 to 3. Guard 2 to 4. Warden 3 to 5, or 5 to 7 when enraged | Pass |
+| Enemy normal hits on High Tide | Rat 2 to 4. Leech 3 to 5. Guard 4 to 6. Warden 5 to 7, or 7 to 9 when enraged | Pass |
+| Enemy critical hits on High Tide | Always double a normal roll, up to 18 for the enraged Warden | Pass |
+| Every win, on every setting | The run summary shows 4 of 4 enemies beaten | Pass |
+| The difficulty menu | Lists the three settings with their numbers and the speed bonus | Pass |
+| Nine bad entries at the difficulty prompt | All rejected, then `2` is accepted | Pass (5 of 5 runs, each one a win) |
+| Run summary | Shows the name of the difficulty after a win and after a defeat | Pass |
+| Two runs in one session, Low Tide then High Tide | Each run uses its own setting, and the best score is kept between them | Pass (a 378 gold win, then a High Tide defeat with 115 gold, best score still 378) |
+| How to Play | Has a line that explains the difficulty | Pass |
+
+High Tide with each background, on a 12 move route that beats all four enemies and prays at the shrine. The script never drinks a potion. 60 runs each.
+
+| Background | Wins on High Tide |
+|---|---|
+| Diver | 53 of 60 |
+| Guard | 41 of 60 |
+| Smuggler | 35 of 60 |
+
+High Tide can be lost by a player who only attacks, which is the point of it. Every run exited normally, win or lose.
 
 ## Known limits
 

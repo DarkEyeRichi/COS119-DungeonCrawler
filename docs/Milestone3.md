@@ -33,6 +33,7 @@ Milestone 3 adds the combat features from my project plan and refactors `Game` s
 | Clearer fight screen | The enemy's health is shown out of its maximum, for example `Vault Warden health: 15/22`. | #15 |
 | Clearer input messages | A rejected entry is repeated back with the reason it was rejected. | #33 |
 | Name length limit | The player name can be at most 20 characters. | #33 |
+| Difficulty | After the background the player picks Low Tide, Rising Tide or High Tide. It makes every enemy weaker or stronger and changes what the speed bonus pays. | #38 |
 
 ### The four enemy traits
 
@@ -66,24 +67,39 @@ The player has to think about each one differently. The rat wastes turns, the gu
 
 Drops land on the floor of the room, so the Pick up items choice that already existed takes them. The most treasure a run can end with went from 310 gold to 365 gold, and two of the drops are down to luck, so two runs on the same route can end with different scores.
 
+### Difficulty
+
+I added this on the last day of the week, after the combat work was merged.
+
+| Setting | Enemy health | Enemy attack | Speed bonus for every move under 25 |
+|---|---|---|---|
+| Low Tide (easier) | 3 less | 1 less | 2 gold |
+| Rising Tide (normal) | no change | no change | 3 gold |
+| High Tide (harder) | 4 more | 1 more | 5 gold |
+
+Rising Tide is the game exactly as it was tested earlier in the week, so every enemy number in the tables above is the Rising Tide number. On High Tide the Vault Warden has 26 health and 6 attack, and on Low Tide it has 19 and 4. An enemy can never go below 1 health or 1 attack.
+
+The difficulty gives a new player an easier way in and gives a second run something harder to try. A fast win also pays more on a harder setting, so the best score of the session is worth chasing on High Tide.
+
 ## Updates to the system design
 
-Every class still has its own `.h` and `.cpp` file and `main.cpp` still only creates a `Game` and runs it. Three new files were added.
+Every class still has its own `.h` and `.cpp` file and `main.cpp` still only creates a `Game` and runs it. Four new files were added.
 
 | New | What it is | Why it is separate |
 |---|---|---|
 | `Combat` | A class that runs one fight between the player and one enemy. It holds a reference to each. | The fight rules were inside `Game`. Now `Game` starts a fight and only has to ask how it ended. |
 | `InventoryMenu` | A namespace with one function, `useItem`. | The Use item menu is needed in two places, the game menu and the fight menu. Once the fight moved to `Combat` it could not call a private function of `Game`, so the menu needed a home both can reach. |
 | `TradeMenu` | A namespace with one public function, `run`, and five small helper functions inside its `.cpp` file. | The trading conversation was 115 lines inside `Game`. `Trader` already held the stock, so the menu that sells it sits next to it. |
+| `Difficulty` | A struct with a name, the text for the menu, a change to enemy health, a change to enemy attack and the gold the speed bonus pays for a move. `DifficultyList::getAll` returns the three settings in a `std::vector`. | The numbers for all three settings are in one place, and the menu is printed from the same list the game uses. |
 
 Changes to the classes that already existed:
 
 | Class | What changed | Why |
 |---|---|---|
 | `Enemy` | A new `EnemyTrait` enum (None, Quick, Armored, Draining, Enraged), a maximum health, and a list of drops stored as `std::vector<EnemyDrop>`. New functions: `getTraitDescription`, `isEnraged`, `getDodgeChance`, `drainHealth`, `addDrop`, `rollDrops`. `getAttackPower` adds the enrage bonus and `takeDamage` now applies armor and returns the damage that got through. | The enemy knows what its own trait does. `Combat` asks the enemy and does not need an `if` for every kind of enemy. |
-| `Game` | Lost `fight`, `rollDamage`, `useItem`, `tradeWithGhost` and `getTradePrice`. Gained `chooseGameAction`, `doGameAction`, `finishRun`, `getSpeedBonus`, `showRunSummary`, `describeFeature`, `chooseDirection`, `enterRoom`, `dropLoot` and `triggerTrap`. | `Game` now only runs the main menu and the game loop and connects the other classes. |
+| `Game` | Lost `fight`, `rollDamage`, `useItem`, `tradeWithGhost` and `getTradePrice`. Gained `chooseGameAction`, `doGameAction`, `finishRun`, `getSpeedBonus`, `showRunSummary`, `describeFeature`, `chooseDirection`, `enterRoom`, `dropLoot`, `triggerTrap` and `chooseDifficulty`. | `Game` now only runs the main menu and the game loop and connects the other classes. |
 | `Input` | New `readChoice`, a clearer message in `readInt`, and a maximum length in `readLine`. | See the input validation section below. |
-| `Dungeon` | `createEnemy` takes a trait. `buildLayout` gives each enemy its drops and places the Bloated Leech. | The dungeon already creates and owns every enemy. |
+| `Dungeon` | `createEnemy` takes a trait. `buildLayout` gives each enemy its drops and places the Bloated Leech. The constructor takes a `Difficulty`, and `createEnemy` adds its two numbers to every enemy. | The dungeon already creates and owns every enemy, so the difficulty only has to be applied in one function. |
 | `Player`, `Room`, `Item`, `Journal`, `Trader`, `Random` | No changes. | The refactor did not need to touch them. |
 
 ### Who does what now
@@ -97,6 +113,7 @@ Changes to the classes that already existed:
 | `TradeMenu` | The conversation with the smuggler's ghost. |
 | `Input` | Every prompt in the game. |
 | `Random` | Every random number in the game. |
+| `Difficulty` | The numbers for the three difficulty settings. |
 | `Dungeon` | The map, and it creates and deletes the enemies and owns the trader. |
 | `Room` | What is in one room: items, hidden items, a trap, a feature and a pointer to its enemy. |
 | `Player` | Health, attack, position, the inventory and the journal. |
@@ -113,11 +130,21 @@ Changes to the classes that already existed:
 7. `run` returns a `FightResult`: `PlayerWon`, `PlayerLost` or `PlayerRan`.
 8. Back in `Game::enterRoom`, a win calls `dropLoot`, which calls `Enemy::rollDrops` and puts the items on the floor. Running puts the player back in the room they came from. A loss is handled by the game loop, which sees the player is no longer alive.
 
+### How the difficulty reaches the enemies
+
+1. `Game::playGame` calls `chooseDifficulty`. It prints the menu from `DifficultyList::getAll` and returns the `Difficulty` the player picked.
+2. The `Dungeon` is built with that `Difficulty` and keeps a copy of it.
+3. Every enemy is made by `Dungeon::createEnemy`. It adds the two changes to the normal health and attack before it calls `new Enemy`. On Rising Tide both changes are 0.
+4. At the end of a run `Game::finishRun` asks the dungeon for its difficulty and uses `bonusPerMove` to work out the speed bonus. The run summary prints the name.
+
+`Enemy` and `Combat` did not change for this. An enemy does not know which difficulty it was built for. It only has different numbers.
+
 New data structures and types this week:
 
 - `std::vector<EnemyDrop>` in `Enemy`. An `EnemyDrop` is a struct with an `Item` and a chance out of 100, the same idea as `TradeOffer` from Milestone 2.
 - `AttackRoll`, a struct with `hit`, `critical` and `damage`.
 - `FightResult` and `EnemyTrait`, two `enum class` types.
+- `Difficulty`, a struct, and a `std::vector<Difficulty>` that holds the three settings in menu order.
 
 ## Refactoring improvements
 
@@ -135,8 +162,8 @@ This was a cleanup of the code that already worked, not a rewrite. The menus loo
 | 8 | Split `movePlayer` into `movePlayer`, `chooseDirection` and `enterRoom`. Took `triggerTrap` out of `pickUpItems` and `describeFeature` out of `describeRoom`. | Shorter functions with names that say what the step is. |
 | 9 | Moved the trading conversation out of `Game` into `TradeMenu` and split it into `getPrice`, `showOffers`, `findPayableTreasures`, `choosePayment` and `completeTrade`. | The old function was 97 lines with a flag and three `continue` statements. `TradeMenu::run` is 45 lines with no flag and no `continue`. |
 | 10 | The quit choice in the game menu was handled by `default:` in the switch. It is now `case 0:`. | The code says which choice it is handling. |
-| 11 | Added `Input::readChoice`. Every menu prompt typed its range twice, once in the text `"(1-5)"` and once in the numbers that were checked. | The prompt text is now built from the same two numbers that are checked, so a prompt can never say one range and allow another. Ten prompts use it. |
-| 12 | Replaced numbers typed into the code with named constants: `BONUS_MOVE_LIMIT`, `BONUS_PER_MOVE`, `SMUGGLER_DISCOUNT`, `LOWEST_PRICE`, `MAX_NAME_LENGTH`, the four chances in `Combat.cpp` and the four trait numbers in `Enemy.cpp`. | The balance of the game can be tuned in one place, and the name says what the number is for. |
+| 11 | Added `Input::readChoice`. Every menu prompt typed its range twice, once in the text `"(1-5)"` and once in the numbers that were checked. | The prompt text is now built from the same two numbers that are checked, so a prompt can never say one range and allow another. Eleven prompts use it. |
+| 12 | Replaced numbers typed into the code with named constants: `BONUS_MOVE_LIMIT`, `BONUS_PER_MOVE` (which later moved into the difficulty settings), `SMUGGLER_DISCOUNT`, `LOWEST_PRICE`, `MAX_NAME_LENGTH`, the four chances in `Combat.cpp` and the four trait numbers in `Enemy.cpp`. | The balance of the game can be tuned in one place, and the name says what the number is for. |
 | 13 | Renamed `charactersUsed` to `processedCharacters` in `readInt`, and gave the moved functions names that fit their new home (`Combat::run`, `TradeMenu::run`, `getPrice`). | The names match what the code does. |
 | 14 | Grouped the declarations in `Game.h` under comments: main menu, one run, end of a run, rooms, moving, items. | The header reads like a table of contents for the class. |
 | 15 | Rewrote the fight loop in `Combat::run` without `continue`. One `bool` says if the turn was used, and the enemy attacks only when it was and the enemy is still alive. The win message is printed in one place after the loop. | The loop reads from top to bottom, and there is one exit for a win where there were two. |
@@ -145,10 +172,10 @@ The result in numbers:
 
 | | Milestone 2 | Milestone 3 |
 |---|---|---|
-| `Game.cpp` | 864 lines | 711 lines, even with the new drop code in it |
+| `Game.cpp` | 864 lines | 711 lines after the refactor, even with the new drop code in it. 740 with the difficulty menu added afterwards |
 | Longest function in `Game` | 104 lines (`playGame`) | 46 lines (`movePlayer` and `prayAtShrine`) |
 | Places that type a prompt's range twice | 10 | 0 |
-| Source files | 21 | 27 |
+| Source files | 21 | 27 after the refactor, 29 with `Difficulty` |
 
 One cleanup I found and left for Week 4: the name "Vault Crown" is typed in both `Game.cpp` and `Dungeon.cpp` (Issue #36).
 
@@ -172,7 +199,7 @@ Without step 4, `2abc` would be accepted as 2 and `3.5` would be accepted as 3. 
 - **The message uses the processed count.** `readInt` already counted the processed characters, but every bad entry got the same message. Now input that starts with a number says how much of it counted. The variable is declared before the `try` block so the `catch` block can read it.
 - **A blank line has its own message**, "Nothing was typed."
 - **Long input is shortened** to 20 characters before it is repeated back, so a pasted paragraph does not fill the screen.
-- **`readChoice` was added** and every menu prompt was moved over to it (refactoring item 11 above). All ten number prompts still end up in the one `readInt` function.
+- **`readChoice` was added** and every menu prompt was moved over to it (refactoring item 11 above). All eleven number prompts still end up in the one `readInt` function.
 - **`readLine` takes a maximum length.** The name prompt rejects a blank name and a name over 20 characters.
 
 ### What each kind of input does
@@ -199,7 +226,7 @@ Tested at the main menu, which allows 1 to 3.
 
 Every message ends with "Please type a number from 1 to 3." using the range of that prompt.
 
-I sent the same nine bad entries (`5abc`, `abc5`, `3.5`, `-1`, `banana`, `!@#`, `99`, `2abc` and a blank line) to every number prompt in the game: the main menu, the background menu, the game menu, the Move menu, the Use item menu, the fight menu, the shrine menu, both trade menus and the quit confirmation. Each prompt rejected all nine, showed the prompt again, and the run still ended in a win. Nothing crashed or looped.
+I sent the same nine bad entries (`5abc`, `abc5`, `3.5`, `-1`, `banana`, `!@#`, `99`, `2abc` and a blank line) to every number prompt in the game: the main menu, the background menu, the difficulty menu, the game menu, the Move menu, the Use item menu, the fight menu, the shrine menu, both trade menus and the quit confirmation. Each prompt rejected all nine, showed the prompt again, and the run still ended in a win. Nothing crashed or looped.
 
 ## What changed and why
 
@@ -218,6 +245,8 @@ I sent the same nine bad entries (`5abc`, `abc5`, `3.5`, `-1`, `banana`, `!@#`, 
 | Rejected input is repeated back with the reason | So the player can see what they typed and what was wrong with it. |
 | The player name has a maximum length | So a very long name cannot break up the menus and the run summary. |
 | Chances and bonuses are named constants | So the game can be balanced without searching for bare numbers. |
+| The player picks a difficulty at New Game | So a new player has an easier way in, and a second run has something harder to try. |
+| The speed bonus for a move comes from the difficulty | So a fast win on a harder setting is worth more than the same win on an easier one. |
 
 ## Testing
 
@@ -228,6 +257,7 @@ All testing was done with scripted play-throughs that feed a prepared list of an
 - The shortest route was run 60 times with each background using only Attack: the Diver won 59, the Guard 57 and the Smuggler 54. The Smuggler won 59 of 60 when the script also healed at the shrine and drank a potion before the Vault Warden. A player who only attacks can lose on the main route now. In Milestone 2 that route was won 30 times out of 30.
 - A route with no sword and no healing was run 30 times to check the end of a run after the refactor. 27 runs ended in defeat, each with the score, the run summary and no speed bonus.
 - Bad input was sent to every prompt (see above).
+- After the difficulty choice was added, the every-room route was run 100 times on each setting. Low Tide won 100, Rising Tide won 99 and High Tide won 76. Rising Tide gave the same enemy numbers and the same four totals as before the change. On the other two settings the enemy health shown in the fights and the damage the enemies did matched the setting.
 
 The full tables are in `docs/validation/milestone3-testing.md`. The project builds in Debug x64 with 0 errors and 0 warnings.
 

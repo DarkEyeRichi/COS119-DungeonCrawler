@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Difficulty.h"
 #include "Dungeon.h"
 #include "Enemy.h"
 #include "Player.h"
@@ -30,6 +31,10 @@ private:
     // the one the player picks.
     Background chooseBackground() const;
 
+    // Shows the difficulty settings with what each one changes and returns
+    // the one the player picks.
+    Difficulty chooseDifficulty() const;
+
     // Prints the game menu for this room and returns the player's choice.
     int chooseGameAction(const Player& player, const Room& room) const;
 
@@ -48,12 +53,14 @@ private:
     void finishRun(const Player& player, const Dungeon& dungeon, bool won);
 
     // The bonus for winning in few moves. It is 0 after a defeat.
-    int getSpeedBonus(const Player& player, bool won) const;
+    // bonusPerMove comes from the difficulty of the run.
+    int getSpeedBonus(const Player& player, int bonusPerMove, bool won) const;
 
     // Lists the treasure the player ended the run with and the total score.
-    void showScore(const Player& player, int speedBonus, bool won) const;
+    void showScore(const Player& player, int speedBonus, int bonusPerMove, bool won) const;
 
-    // Rooms explored, enemies beaten, moves taken and journal pages found.
+    // The background and difficulty, rooms explored, enemies beaten, moves
+    // taken and journal pages found.
     void showRunSummary(const Player& player, const Dungeon& dungeon) const;
 
     // Compares a finished run with the best one so far and remembers the higher score.

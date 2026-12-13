@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Difficulty.h"
 #include "Enemy.h"
 #include "Room.h"
 #include "Trader.h"
@@ -11,8 +12,9 @@
 class Dungeon
 {
 public:
-    // Builds the starting layout.
-    Dungeon();
+    // Builds the starting layout. The difficulty is used when the enemies
+    // are created.
+    Dungeon(const Difficulty& difficulty);
 
     // Deletes every Enemy that was created with new.
     ~Dungeon();
@@ -37,6 +39,9 @@ public:
     // Read-only version, used when the caller only needs to look at a room.
     const Room& getRoom(int row, int col) const;
 
+    // The difficulty this dungeon was built with.
+    const Difficulty& getDifficulty() const;
+
     // The smuggler's ghost and what it has for sale. There is one in the
     // dungeon, in the room that has the Trader feature.
     Trader& getTrader();
@@ -57,8 +62,11 @@ private:
     void buildLayout();
 
     // Creates an Enemy on the heap, remembers it for cleanup, and returns it.
+    // The health and attack passed in are the normal numbers. The difficulty
+    // is added to them here.
     Enemy* createEnemy(const std::string& name, int health, int attackPower, EnemyTrait trait);
 
+    Difficulty m_difficulty;
     std::vector<std::vector<Room>> m_grid;
     std::vector<Enemy*> m_enemies;
     Trader m_trader;

@@ -15,8 +15,8 @@
 const std::size_t MAX_NAME_LENGTH = 20;
 
 // A win in fewer moves than the limit earns a bonus for every move saved.
+// How much each saved move is worth depends on the difficulty.
 const int BONUS_MOVE_LIMIT = 25;
-const int BONUS_PER_MOVE = 3;
 
 void Game::run()
 {
@@ -68,6 +68,8 @@ void Game::showHowToPlay() const
     std::cout << "You are exploring a flooded vault one room at a time.\n";
     std::cout << "- Every choice is made by typing the number next to it and pressing Enter.\n";
     std::cout << "- A new game starts by picking a background. Each one changes how you start.\n";
+    std::cout << "- Then you pick a difficulty. Low Tide makes every enemy weaker and High Tide\n";
+    std::cout << "  makes every enemy stronger. A harder run pays a bigger speed bonus.\n";
     std::cout << "- Move north, south, east or west to explore. Solid rock blocks some paths.\n";
     std::cout << "- The Move menu shows what lies in each direction before you choose.\n";
     std::cout << "- Some rooms are guarded. You can attack or run back the way you came.\n";
@@ -102,9 +104,10 @@ void Game::playGame()
 {
     std::string name = Input::readLine("\nWhat is your name, explorer? ", MAX_NAME_LENGTH);
     Background background = chooseBackground();
+    Difficulty difficulty = chooseDifficulty();
 
     Player player(name, background);
-    Dungeon dungeon;
+    Dungeon dungeon(difficulty);
 
     player.setPosition(dungeon.getStartRow(), dungeon.getStartCol());
 
@@ -235,18 +238,43 @@ Background Game::chooseBackground() const
     return Background::Smuggler;
 }
 
+Difficulty Game::chooseDifficulty() const
+{
+    std::vector<Difficulty> levels = DifficultyList::getAll();
+
+    std::cout << "\nHow high is the water tonight?\n";
+
+    // The menu is printed from the list, so the numbers on screen are
+    // always the numbers the game uses.
+    for (std::size_t i = 0; i < levels.size(); i++)
+    {
+        std::cout << (i + 1) << ". " << levels[i].name << " - " << levels[i].description
+                  << ", speed bonus " << levels[i].bonusPerMove << "\n";
+    }
+
+    std::cout << "The speed bonus is the gold a win pays for every move under "
+              << BONUS_MOVE_LIMIT << ".\n";
+
+    int choice = Input::readChoice("Choose a difficulty", 1, static_cast<int>(levels.size()));
+
+    // The choices start at 1 and the vector starts at 0.
+    return levels[choice - 1];
+}
+
 void Game::finishRun(const Player& player, const Dungeon& dungeon, bool won)
 {
-    int speedBonus = getSpeedBonus(player, won);
+    // The dungeon remembers the difficulty it was built with.
+    int bonusPerMove = dungeon.getDifficulty().bonusPerMove;
+    int speedBonus = getSpeedBonus(player, bonusPerMove, won);
 
-    showScore(player, speedBonus, won);
+    showScore(player, speedBonus, bonusPerMove, won);
     showRunSummary(player, dungeon);
     recordScore(player.getTreasureValue() + speedBonus);
 
     Input::waitForEnter();
 }
 
-int Game::getSpeedBonus(const Player& player, bool won) const
+int Game::getSpeedBonus(const Player& player, int bonusPerMove, bool won) const
 {
     // Only a win earns the bonus. A defeat keeps the treasure score and nothing more.
     if (!won || player.getMoveCount() >= BONUS_MOVE_LIMIT)
@@ -254,10 +282,10 @@ int Game::getSpeedBonus(const Player& player, bool won) const
         return 0;
     }
 
-    return (BONUS_MOVE_LIMIT - player.getMoveCount()) * BONUS_PER_MOVE;
+    return (BONUS_MOVE_LIMIT - player.getMoveCount()) * bonusPerMove;
 }
 
-void Game::showScore(const Player& player, int speedBonus, bool won) const
+void Game::showScore(const Player& player, int speedBonus, int bonusPerMove, bool won) const
 {
     std::cout << "\n--- Final score ---\n";
 
@@ -283,7 +311,7 @@ void Game::showScore(const Player& player, int speedBonus, bool won) const
 
     if (won)
     {
-        std::cout << "Speed bonus: " << speedBonus << " gold (" << BONUS_PER_MOVE
+        std::cout << "Speed bonus: " << speedBonus << " gold (" << bonusPerMove
                   << " for every move under " << BONUS_MOVE_LIMIT << ")\n";
     }
 
@@ -294,6 +322,7 @@ void Game::showRunSummary(const Player& player, const Dungeon& dungeon) const
 {
     std::cout << "\n--- Run summary ---\n";
     std::cout << "Background: " << player.getBackgroundName() << "\n";
+    std::cout << "Difficulty: " << dungeon.getDifficulty().name << "\n";
     std::cout << "Rooms explored: " << dungeon.countVisitedRooms() << " of " << dungeon.countRooms() << "\n";
     std::cout << "Enemies beaten: " << dungeon.countDefeatedEnemies() << " of " << dungeon.countEnemies() << "\n";
     std::cout << "Moves taken: " << player.getMoveCount() << "\n";
