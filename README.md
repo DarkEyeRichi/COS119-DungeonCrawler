@@ -60,7 +60,7 @@ Add more enemy types that behave differently, then critical hits and misses and 
 
 ⚙️ **Overview**
 
-I worked on combat and on cleaning up the code. Each enemy now has a trait that changes how it fights: the Vault Rat is hard to hit, the Drowned Guard has armor, a new Bloated Leech heals when it bites, and the Vault Warden hits harder when it is hurt. Attacks can miss or land as a critical hit for double damage, and a beaten enemy can drop an item. Before adding any of that I moved the fight out of `Game` and into its own `Combat` class.
+I worked on combat and on cleaning up the code. Each enemy now has a trait that changes how it fights: the Vault Rat is hard to hit, the Drowned Guard has armor, a new Bloated Leech heals when it bites, and the Vault Warden hits harder when it is hurt. Attacks can miss or land as a critical hit for double damage, and a beaten enemy can drop an item. Before adding any of that I moved the fight out of `Game` and into its own `Combat` class. On the last day I added a difficulty choice at New Game. Low Tide makes every enemy weaker, High Tide makes every enemy stronger, and a fast win pays more on a harder setting.
 
 🔧 **Improvements**
 
