@@ -123,7 +123,7 @@ void Dungeon::buildLayout()
     m_grid[0][3].addItem(Item("Small Potion", ItemType::Potion, 10));
     m_grid[2][2].addItem(Item("Small Potion", ItemType::Potion, 10));
     m_grid[3][0].addItem(Item("Silver Coins", ItemType::Treasure, 25));
-    m_grid[3][3].addItem(Item("Vault Crown", ItemType::Treasure, 200));
+    m_grid[3][3].addItem(Item(CROWN_NAME, ItemType::Treasure, 200));
 
     // Journal pages. The item value is the page number.
     m_grid[0][1].addItem(Item("Journal Page 1", ItemType::Note, 1));

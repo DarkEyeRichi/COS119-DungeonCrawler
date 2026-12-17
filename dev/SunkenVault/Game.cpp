@@ -84,7 +84,7 @@ void Game::showHowToPlay() const
     std::cout << "- Look around searches the room. It can find hidden treasure, and it spots\n";
     std::cout << "  traps before they go off. Grabbing items without looking first is a risk.\n";
     std::cout << "- Use item lets you drink a potion to recover health, even during a fight.\n";
-    std::cout << "- Find the Vault Crown at the bottom of the vault to win.\n";
+    std::cout << "- Find the " << CROWN_NAME << " at the bottom of the vault to win.\n";
     std::cout << "- Treasure you are carrying when the run ends is added up as your score.\n";
     std::cout << "- Winning in fewer than 25 moves adds a speed bonus. The end of a run also\n";
     std::cout << "  shows a summary, and the best score of the session is kept on the main menu.\n";
@@ -130,9 +130,9 @@ void Game::playGame()
 
         // The run also ends as soon as the crown is in the inventory, or
         // when the player's health runs out.
-        if (player.hasItem("Vault Crown"))
+        if (player.hasItem(CROWN_NAME))
         {
-            std::cout << "\n*** You lift the Vault Crown out of the black water. ***\n";
+            std::cout << "\n*** You lift the " << CROWN_NAME << " out of the black water. ***\n";
             std::cout << "The vault is yours, " << player.getName() << ". You win!\n";
             finishRun(player, dungeon, true);
             playing = false;

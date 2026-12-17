@@ -8,6 +8,11 @@
 #include <string>
 #include <vector>
 
+// The treasure that wins the game. The dungeon puts it in the last room and
+// Game checks for it in the inventory. Both use this name, so they can never
+// look for two different things.
+const std::string CROWN_NAME = "Vault Crown";
+
 // The whole map: a 2D grid of rooms plus every enemy that lives in it.
 class Dungeon
 {
