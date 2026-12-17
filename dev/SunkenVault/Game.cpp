@@ -18,6 +18,15 @@ const std::size_t MAX_NAME_LENGTH = 20;
 // How much each saved move is worth depends on the difficulty.
 const int BONUS_MOVE_LIMIT = 25;
 
+// Where the score board is kept. There is no folder in the name, so the file
+// is created in the folder the game is started from.
+const std::string SCORE_FILE_NAME = "sunken_vault_scores.txt";
+
+Game::Game()
+    : m_scores(SCORE_FILE_NAME)
+{
+}
+
 void Game::run()
 {
     bool running = true;
@@ -26,16 +35,18 @@ void Game::run()
     {
         showTitle();
 
-        if (m_hasBestScore)
+        if (!m_scores.isEmpty())
         {
-            std::cout << "Best score this session: " << m_bestScore << " gold\n";
+            std::cout << "Score to beat: " << m_scores.getBest().score << " gold by "
+                      << m_scores.getBest().playerName << "\n";
         }
 
         std::cout << "1. New Game\n";
         std::cout << "2. How to Play\n";
-        std::cout << "3. Quit\n";
+        std::cout << "3. Top scores\n";
+        std::cout << "4. Quit\n";
 
-        int choice = Input::readChoice("Choose an option", 1, 3);
+        int choice = Input::readChoice("Choose an option", 1, 4);
 
         if (choice == 1)
         {
@@ -44,6 +55,11 @@ void Game::run()
         else if (choice == 2)
         {
             showHowToPlay();
+        }
+        else if (choice == 3)
+        {
+            m_scores.print();
+            Input::waitForEnter();
         }
         else
         {
@@ -87,7 +103,8 @@ void Game::showHowToPlay() const
     std::cout << "- Find the " << CROWN_NAME << " at the bottom of the vault to win.\n";
     std::cout << "- Treasure you are carrying when the run ends is added up as your score.\n";
     std::cout << "- Winning in fewer than 25 moves adds a speed bonus. The end of a run also\n";
-    std::cout << "  shows a summary, and the best score of the session is kept on the main menu.\n";
+    std::cout << "  shows a summary. The five best runs are kept under Top scores on the main\n";
+    std::cout << "  menu, and they are still there the next time you play.\n";
     std::cout << "- Use View map to see where you have been.\n";
     std::cout << "- Some rooms add an extra choice to the menu. The Quiet Shrine grants one\n";
     std::cout << "  blessing per run: full health, +1 attack, or the whole map.\n";
@@ -269,7 +286,7 @@ void Game::finishRun(const Player& player, const Dungeon& dungeon, bool won)
 
     showScore(player, speedBonus, bonusPerMove, won);
     showRunSummary(player, dungeon);
-    recordScore(player.getTreasureValue() + speedBonus);
+    recordScore(player, dungeon, player.getTreasureValue() + speedBonus, won);
 
     Input::waitForEnter();
 }
@@ -330,22 +347,48 @@ void Game::showRunSummary(const Player& player, const Dungeon& dungeon) const
               << player.getJournal().getTotalPages() << "\n";
 }
 
-void Game::recordScore(int score)
+void Game::recordScore(const Player& player, const Dungeon& dungeon, int score, bool won)
 {
-    if (!m_hasBestScore)
+    std::cout << "\n";
+
+    if (score == 0)
     {
-        m_bestScore = score;
-        m_hasBestScore = true;
-        std::cout << "First finished run this session. The score to beat is " << m_bestScore << " gold.\n";
+        std::cout << "A run needs some treasure to get on the score board.\n";
+        return;
     }
-    else if (score > m_bestScore)
+
+    ScoreEntry entry;
+    entry.score = score;
+    entry.won = won;
+    entry.background = player.getBackgroundName();
+    entry.difficulty = dungeon.getDifficulty().name;
+    entry.playerName = player.getName();
+
+    int place = m_scores.add(entry);
+
+    if (place == 0)
     {
-        std::cout << "New best score this session! The old best was " << m_bestScore << " gold.\n";
-        m_bestScore = score;
+        std::cout << "This run did not make the top scores. The best is "
+                  << m_scores.getBest().score << " gold.\n";
+        return;
+    }
+
+    if (place == 1)
+    {
+        std::cout << "New best score!\n";
     }
     else
     {
-        std::cout << "Best score this session: " << m_bestScore << " gold.\n";
+        std::cout << "This run is number " << place << " on the score board. The best is "
+                  << m_scores.getBest().score << " gold.\n";
+    }
+
+    // The board in memory is already updated, so the game carries on with it
+    // even if the file could not be written.
+    if (!m_scores.save())
+    {
+        std::cout << "The score board could not be saved to " << SCORE_FILE_NAME
+                  << ". It will be lost when the game closes.\n";
     }
 }
 

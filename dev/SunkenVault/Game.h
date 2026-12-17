@@ -5,6 +5,7 @@
 #include "Enemy.h"
 #include "Player.h"
 #include "Room.h"
+#include "ScoreBoard.h"
 
 #include <string>
 
@@ -14,6 +15,9 @@
 class Game
 {
 public:
+    // Loads the scores from earlier sessions.
+    Game();
+
     // Shows the main menu until the user chooses to quit.
     void run();
 
@@ -48,7 +52,7 @@ private:
 
     // --- End of a run ---
 
-    // Shows the score and the run summary, updates the best score and
+    // Shows the score and the run summary, updates the score board and
     // waits for Enter. Used after a win and after a defeat.
     void finishRun(const Player& player, const Dungeon& dungeon, bool won);
 
@@ -63,8 +67,9 @@ private:
     // taken and journal pages found.
     void showRunSummary(const Player& player, const Dungeon& dungeon) const;
 
-    // Compares a finished run with the best one so far and remembers the higher score.
-    void recordScore(int score);
+    // Puts a finished run on the score board if it is good enough, saves the
+    // board and tells the player what place it got.
+    void recordScore(const Player& player, const Dungeon& dungeon, int score, bool won);
 
     // --- Rooms ---
 
@@ -118,9 +123,6 @@ private:
     // Sets off the room's trap, hurts the player and leaves the trap safe.
     void triggerTrap(Player& player, Room& room);
 
-    // The best score since the program started. A Game object lives for the
-    // whole session, so this is kept from one run to the next. It is lost
-    // when the program closes because there is no save file yet.
-    int m_bestScore = 0;
-    bool m_hasBestScore = false;
+    // The best runs, from this session and from earlier ones.
+    ScoreBoard m_scores;
 };
