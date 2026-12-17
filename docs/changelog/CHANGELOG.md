@@ -120,3 +120,24 @@ Progress notes for **Sunken Vault**, a text-based dungeon crawler built as a Vis
 
 - Save and Load.
 - The name "Vault Crown" is typed in two files and should be kept in one place.
+
+## Milestone 4 (Week 4)
+
+### Added
+
+- **Saved top scores:** a new `ScoreBoard` class keeps the five best runs in `sunken_vault_scores.txt`, with the name, background, difficulty and result of each one. The file is read when the game starts and written after a run that makes the board.
+- A Top scores choice on the main menu. Quit moved from 3 to 4.
+
+### Changed
+
+- The name of the Vault Crown is in one constant, `CROWN_NAME`. The dungeon and the win check both use it.
+- The main menu shows the score to beat and who set it. It used to be the best score of the session only.
+- The end of a run says what place it got on the score board.
+
+### Fixed
+
+- Use item listed treasure and weapons, which cannot be used. It only lists potions now.
+
+### Tested
+
+- See `docs/validation/milestone4-testing.md`.
