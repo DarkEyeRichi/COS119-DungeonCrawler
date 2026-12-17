@@ -11,23 +11,36 @@ bool InventoryMenu::useItem(Player& player)
 {
     const std::vector<Item>& inventory = player.getInventory();
 
-    if (inventory.empty())
+    // Potions are the only items the player uses by hand. This remembers
+    // where each one sits in the inventory, because the first choice on the
+    // screen can be the fifth item being carried.
+    std::vector<std::size_t> potionPositions;
+
+    for (std::size_t i = 0; i < inventory.size(); ++i)
     {
-        std::cout << "\nYour inventory is empty.\n";
+        if (inventory[i].getType() == ItemType::Potion)
+        {
+            potionPositions.push_back(i);
+        }
+    }
+
+    if (potionPositions.empty())
+    {
+        std::cout << "\nYou have no potions to use. Your best weapon is used automatically,\n";
+        std::cout << "and treasure only counts for your score.\n";
         return false;
     }
 
     std::cout << "\nWhich item do you want to use?\n";
 
-    for (std::size_t i = 0; i < inventory.size(); ++i)
+    for (std::size_t i = 0; i < potionPositions.size(); ++i)
     {
-        std::cout << (i + 1) << ". " << inventory[i].getDescription() << "\n";
+        std::cout << (i + 1) << ". " << inventory[potionPositions[i]].getDescription() << "\n";
     }
 
     std::cout << "0. Cancel\n";
 
-    int itemCount = static_cast<int>(inventory.size());
-    int choice = Input::readChoice("Choose an item", 0, itemCount);
+    int choice = Input::readChoice("Choose an item", 0, static_cast<int>(potionPositions.size()));
 
     if (choice == 0)
     {
@@ -35,36 +48,22 @@ bool InventoryMenu::useItem(Player& player)
     }
 
     // The menu starts at 1 but the vector starts at 0.
-    std::size_t index = static_cast<std::size_t>(choice - 1);
+    std::size_t index = potionPositions[choice - 1];
 
     // Copy the item before changing the inventory. A reference into the
     // vector would stop being valid once the item is removed.
-    Item chosen = inventory[index];
+    Item potion = inventory[index];
 
-    if (chosen.getType() == ItemType::Potion)
+    if (player.getHealth() == player.getMaxHealth())
     {
-        if (player.getHealth() == player.getMaxHealth())
-        {
-            std::cout << "\nYou are already at full health, so you keep the " << chosen.getName() << ".\n";
-            return false;
-        }
-
-        int healthRestored = player.heal(chosen.getValue());
-        player.removeItem(index);
-
-        std::cout << "\nYou drink the " << chosen.getName() << " and recover " << healthRestored
-                  << " health. Health: " << player.getHealth() << "/" << player.getMaxHealth() << "\n";
-        return true;
+        std::cout << "\nYou are already at full health, so you keep the " << potion.getName() << ".\n";
+        return false;
     }
 
-    if (chosen.getType() == ItemType::Weapon)
-    {
-        std::cout << "\nThe " << chosen.getName() << " is already in your hand. Your best weapon is used automatically.\n";
-    }
-    else
-    {
-        std::cout << "\nThe " << chosen.getName() << " is treasure. It cannot be used.\n";
-    }
+    int healthRestored = player.heal(potion.getValue());
+    player.removeItem(index);
 
-    return false;
+    std::cout << "\nYou drink the " << potion.getName() << " and recover " << healthRestored
+              << " health. Health: " << player.getHealth() << "/" << player.getMaxHealth() << "\n";
+    return true;
 }
