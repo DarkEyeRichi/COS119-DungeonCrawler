@@ -5,8 +5,16 @@
 #include "Room.h"
 #include "Trader.h"
 
+#include <istream>
+#include <memory>
+#include <ostream>
 #include <string>
 #include <vector>
+
+// The treasure that wins the game. The dungeon puts it in the last room and
+// Game checks for it in the inventory. Both use this name, so they can never
+// look for two different things.
+const std::string CROWN_NAME = "Vault Crown";
 
 // The whole map: a 2D grid of rooms plus every enemy that lives in it.
 class Dungeon
@@ -15,15 +23,6 @@ public:
     // Builds the starting layout. The difficulty is used when the enemies
     // are created.
     Dungeon(const Difficulty& difficulty);
-
-    // Deletes every Enemy that was created with new.
-    ~Dungeon();
-
-    // A copied Dungeon would hold the same Enemy pointers as the original,
-    // and both destructors would try to delete them. Copying is turned off
-    // so that mistake cannot happen.
-    Dungeon(const Dungeon&) = delete;
-    Dungeon& operator=(const Dungeon&) = delete;
 
     int getRowCount() const;
     int getColCount() const;
@@ -58,17 +57,32 @@ public:
     // Draws the grid and marks where the player is standing.
     void printMap(int playerRow, int playerCol) const;
 
+    // Writes every room, every enemy and the trader to the save file. The
+    // layout is not written, because the dungeon is always built the same way.
+    void save(std::ostream& out) const;
+
+    // Reads back what save wrote. Returns false when the file is damaged.
+    // After a false the dungeon is only half loaded and must not be used.
+    bool load(std::istream& in);
+
 private:
     void buildLayout();
 
-    // Creates an Enemy on the heap, remembers it for cleanup, and returns it.
+    // Creates an Enemy, gives it to m_enemies to look after, and returns a
+    // plain pointer to it so a room can be told which enemy stands in it.
     // The health and attack passed in are the normal numbers. The difficulty
     // is added to them here.
     Enemy* createEnemy(const std::string& name, int health, int attackPower, EnemyTrait trait);
 
     Difficulty m_difficulty;
     std::vector<std::vector<Room>> m_grid;
-    std::vector<Enemy*> m_enemies;
+
+    // The dungeon owns every enemy. Each unique_ptr deletes its Enemy when
+    // the dungeon is destroyed, so there is no destructor to write and no
+    // delete to forget. A unique_ptr cannot be copied, so a Dungeon cannot
+    // be copied either, and two dungeons can never own the same enemies.
+    std::vector<std::unique_ptr<Enemy>> m_enemies;
+
     Trader m_trader;
     int m_startRow;
     int m_startCol;

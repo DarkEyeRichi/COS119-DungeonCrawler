@@ -1,5 +1,7 @@
 #include "Room.h"
 
+#include "SaveFormat.h"
+
 Room::Room()
     : m_name("Solid Rock"), m_description(""), m_isWall(true), m_visited(false), m_enemy(nullptr),
       m_trapDamage(0), m_trapArmed(false), m_revealed(false),
@@ -156,4 +158,56 @@ int Room::getTrapDamage() const
 void Room::disarmTrap()
 {
     m_trapArmed = false;
+}
+
+void Room::save(std::ostream& out) const
+{
+    // The name is written so load can check it is reading the right room.
+    SaveFormat::writeText(out, "room", m_name);
+    SaveFormat::writeFlag(out, "visited", m_visited);
+    SaveFormat::writeFlag(out, "revealed", m_revealed);
+    SaveFormat::writeFlag(out, "featureUsed", m_featureUsed);
+    SaveFormat::writeFlag(out, "trapArmed", m_trapArmed);
+    SaveFormat::writeItems(out, "floor", m_items);
+    SaveFormat::writeItems(out, "hidden", m_hiddenItems);
+}
+
+bool Room::load(std::istream& in)
+{
+    std::string savedName;
+    bool featureUsed = false;
+    bool trapArmed = false;
+
+    if (!SaveFormat::readText(in, "room", savedName) || savedName != m_name)
+    {
+        return false;
+    }
+
+    if (!SaveFormat::readFlag(in, "visited", m_visited)
+        || !SaveFormat::readFlag(in, "revealed", m_revealed)
+        || !SaveFormat::readFlag(in, "featureUsed", featureUsed)
+        || !SaveFormat::readFlag(in, "trapArmed", trapArmed))
+    {
+        return false;
+    }
+
+    // A room with nothing special in it cannot have used it up, and a room
+    // that was built without a trap cannot have one that is armed.
+    if (featureUsed && m_feature == RoomFeature::None)
+    {
+        return false;
+    }
+
+    if (trapArmed && !m_trapArmed)
+    {
+        return false;
+    }
+
+    m_featureUsed = featureUsed;
+    m_trapArmed = trapArmed;
+
+    // readItems empties each list first, so the saved items replace the
+    // ones the room was built with.
+    return SaveFormat::readItems(in, "floor", m_items)
+        && SaveFormat::readItems(in, "hidden", m_hiddenItems);
 }

@@ -1,6 +1,7 @@
 #include "Enemy.h"
 
 #include "Random.h"
+#include "SaveFormat.h"
 
 // The numbers behind each trait. They are in one place so a trait can be
 // made stronger or weaker without hunting through the code.
@@ -157,4 +158,36 @@ std::vector<Item> Enemy::rollDrops()
 
     m_drops.clear();
     return dropped;
+}
+
+void Enemy::save(std::ostream& out) const
+{
+    // The name is written so load can check it is reading the right enemy.
+    SaveFormat::writeText(out, "enemy", m_name);
+    SaveFormat::writeNumber(out, "enemyHealth", m_health);
+}
+
+bool Enemy::load(std::istream& in)
+{
+    std::string savedName;
+
+    if (!SaveFormat::readText(in, "enemy", savedName) || savedName != m_name)
+    {
+        return false;
+    }
+
+    // A health of 0 means the enemy was already beaten.
+    if (!SaveFormat::readNumber(in, "enemyHealth", 0, m_maxHealth, m_health))
+    {
+        return false;
+    }
+
+    // A beaten enemy already left its drops in its room, and the room saved
+    // them. Emptying the list here means it can never drop them again.
+    if (!isAlive())
+    {
+        m_drops.clear();
+    }
+
+    return true;
 }

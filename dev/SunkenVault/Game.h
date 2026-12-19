@@ -2,30 +2,55 @@
 
 #include "Difficulty.h"
 #include "Dungeon.h"
+#include "Ending.h"
 #include "Enemy.h"
 #include "Player.h"
 #include "Room.h"
+#include "SaveFile.h"
+#include "ScoreBoard.h"
 
 #include <string>
 
 // Runs the main menu and one run of the dungeon, and connects the Player,
 // the Dungeon and the Rooms. Fights are handed to the Combat class, the
-// Use item menu to InventoryMenu and trading to TradeMenu.
+// Use item menu to InventoryMenu, trading to TradeMenu and the save file
+// to SaveFile.
 class Game
 {
 public:
+    // Loads the scores from earlier sessions.
+    Game();
+
     // Shows the main menu until the user chooses to quit.
     void run();
 
 private:
     // --- Main menu ---
     void showTitle() const;
+
+    // Prints the score to beat and the five choices.
+    void showMainMenu() const;
+
+    // The text next to Continue on the main menu: whose run is saved, or
+    // that there is nothing to continue.
+    std::string describeSavedRun() const;
+
     void showHowToPlay() const;
 
     // --- One run ---
 
-    // One full run, from naming the character to winning, dying or quitting.
-    void playGame();
+    // Asks for a name, a background and a difficulty, then starts a run.
+    void startNewGame();
+
+    // Loads the saved run and carries on with it. Says why when it cannot.
+    void continueGame();
+
+    // Tells the player the save file cannot be used.
+    void showDamagedSave() const;
+
+    // The game menu, repeated until the run is won, lost or left.
+    // fromSave is true when the run was loaded from the save file.
+    void playRun(Player& player, Dungeon& dungeon, bool fromSave);
 
     // Shows the three backgrounds with what each one changes and returns
     // the one the player picks.
@@ -42,15 +67,16 @@ private:
     // Returns false when the player quits the run.
     bool doGameAction(int choice, Player& player, Dungeon& dungeon, Room& room);
 
-    // Asks the player to confirm before a run is abandoned.
-    // Returns true only when they choose to quit.
-    bool confirmQuit() const;
+    // Asks how the player wants to leave: save first, leave without saving,
+    // or stay. Returns true when the run should end. A save that fails
+    // keeps the player in the run so nothing is lost.
+    bool leaveRun(const Player& player, const Dungeon& dungeon);
 
     // --- End of a run ---
 
-    // Shows the score and the run summary, updates the best score and
-    // waits for Enter. Used after a win and after a defeat.
-    void finishRun(const Player& player, const Dungeon& dungeon, bool won);
+    // Shows the last scene, the score and the run summary, and updates the
+    // score board. Used after a win and after a defeat.
+    void finishRun(const Player& player, const Dungeon& dungeon, Ending ending);
 
     // The bonus for winning in few moves. It is 0 after a defeat.
     // bonusPerMove comes from the difficulty of the run.
@@ -59,12 +85,13 @@ private:
     // Lists the treasure the player ended the run with and the total score.
     void showScore(const Player& player, int speedBonus, int bonusPerMove, bool won) const;
 
-    // The background and difficulty, rooms explored, enemies beaten, moves
-    // taken and journal pages found.
-    void showRunSummary(const Player& player, const Dungeon& dungeon) const;
+    // The ending, the background and difficulty, rooms explored, enemies
+    // beaten, moves taken and journal pages found.
+    void showRunSummary(const Player& player, const Dungeon& dungeon, Ending ending) const;
 
-    // Compares a finished run with the best one so far and remembers the higher score.
-    void recordScore(int score);
+    // Puts a finished run on the score board if it is good enough, saves the
+    // board and tells the player what place it got.
+    void recordScore(const Player& player, const Dungeon& dungeon, int score, bool won);
 
     // --- Rooms ---
 
@@ -118,9 +145,9 @@ private:
     // Sets off the room's trap, hurts the player and leaves the trap safe.
     void triggerTrap(Player& player, Room& room);
 
-    // The best score since the program started. A Game object lives for the
-    // whole session, so this is kept from one run to the next. It is lost
-    // when the program closes because there is no save file yet.
-    int m_bestScore = 0;
-    bool m_hasBestScore = false;
+    // The best runs, from this session and from earlier ones.
+    ScoreBoard m_scores;
+
+    // The one run that can be saved and continued later.
+    SaveFile m_saveFile;
 };

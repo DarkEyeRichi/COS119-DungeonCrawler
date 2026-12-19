@@ -2,6 +2,8 @@
 
 #include "Item.h"
 
+#include <istream>
+#include <ostream>
 #include <string>
 #include <vector>
 
@@ -68,6 +70,14 @@ public:
     // Rolls for every drop and returns the items that fell. The list is
     // emptied afterwards, so an enemy can never drop its items twice.
     std::vector<Item> rollDrops();
+
+    // Writes the enemy's health to the save file. Nothing else about an
+    // enemy changes during a run.
+    void save(std::ostream& out) const;
+
+    // Reads back what save wrote. Returns false when the file is damaged
+    // or the lines belong to a different enemy.
+    bool load(std::istream& in);
 
 private:
     std::string m_name;

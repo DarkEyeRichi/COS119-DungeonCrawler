@@ -1,5 +1,7 @@
 #include "Journal.h"
 
+#include "SaveFormat.h"
+
 #include <iostream>
 #include <string>
 
@@ -92,4 +94,31 @@ void Journal::print() const
     {
         std::cout << "The journal is complete.\n";
     }
+}
+
+void Journal::save(std::ostream& out) const
+{
+    for (bool found : m_found)
+    {
+        SaveFormat::writeFlag(out, "page", found);
+    }
+}
+
+bool Journal::load(std::istream& in)
+{
+    // The journal always has the same number of pages, so the file has to
+    // have one line for each of them.
+    for (std::size_t i = 0; i < m_found.size(); ++i)
+    {
+        bool found = false;
+
+        if (!SaveFormat::readFlag(in, "page", found))
+        {
+            return false;
+        }
+
+        m_found[i] = found;
+    }
+
+    return true;
 }

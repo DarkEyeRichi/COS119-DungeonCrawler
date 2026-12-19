@@ -457,3 +457,7 @@ FodyWeavers.xsd
 
 # Visual Studio local cache
 .vs/
+
+# Scores and the saved run, written by the game when it is run from Visual Studio
+sunken_vault_scores.txt
+sunken_vault_save.txt

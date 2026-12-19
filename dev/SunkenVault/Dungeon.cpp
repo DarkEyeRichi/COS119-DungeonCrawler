@@ -10,18 +10,6 @@ Dungeon::Dungeon(const Difficulty& difficulty)
     buildLayout();
 }
 
-Dungeon::~Dungeon()
-{
-    // Every Enemy was created with new in createEnemy, so each one
-    // must be deleted here to avoid a memory leak.
-    for (Enemy* enemy : m_enemies)
-    {
-        delete enemy;
-    }
-
-    m_enemies.clear();
-}
-
 int Dungeon::getRowCount() const
 {
     return static_cast<int>(m_grid.size());
@@ -80,9 +68,12 @@ Enemy* Dungeon::createEnemy(const std::string& name, int health, int attackPower
         attackPower = 1;
     }
 
-    Enemy* enemy = new Enemy(name, health, attackPower, trait);
-    m_enemies.push_back(enemy);
-    return enemy;
+    // make_unique creates the Enemy and puts it in a unique_ptr in one step.
+    m_enemies.push_back(std::make_unique<Enemy>(name, health, attackPower, trait));
+
+    // get() hands out a plain pointer to the same Enemy. The unique_ptr in
+    // the vector is still the owner.
+    return m_enemies.back().get();
 }
 
 void Dungeon::buildLayout()
@@ -123,7 +114,7 @@ void Dungeon::buildLayout()
     m_grid[0][3].addItem(Item("Small Potion", ItemType::Potion, 10));
     m_grid[2][2].addItem(Item("Small Potion", ItemType::Potion, 10));
     m_grid[3][0].addItem(Item("Silver Coins", ItemType::Treasure, 25));
-    m_grid[3][3].addItem(Item("Vault Crown", ItemType::Treasure, 200));
+    m_grid[3][3].addItem(Item(CROWN_NAME, ItemType::Treasure, 200));
 
     // Journal pages. The item value is the page number.
     m_grid[0][1].addItem(Item("Journal Page 1", ItemType::Note, 1));
@@ -155,7 +146,7 @@ void Dungeon::buildLayout()
     // Enemies guarding rooms. Each one has a different trait, so each fight
     // needs a different plan. The numbers are health and attack power.
     //
-    // createEnemy returns a pointer, so -> is used to call addDrop on the
+    // createEnemy returns a plain pointer, so -> is used to call addDrop on the
     // enemy it points to. The number after each drop is its chance out of 100.
     Enemy* rat = createEnemy("Vault Rat", 8, 2, EnemyTrait::Quick);
     rat->addDrop(Item("Tarnished Coin", ItemType::Treasure, 5), 50);
@@ -234,7 +225,7 @@ int Dungeon::countDefeatedEnemies() const
 {
     int count = 0;
 
-    for (const Enemy* enemy : m_enemies)
+    for (const std::unique_ptr<Enemy>& enemy : m_enemies)
     {
         if (!enemy->isAlive())
         {
@@ -318,4 +309,52 @@ void Dungeon::printMap(int playerRow, int playerCol) const
     std::cout << "  @ = you   . = explored   ? = unexplored   E = enemy seen   # = solid rock\n";
     std::cout << "  ~ = revealed by the shrine but not visited yet\n";
     std::cout << "  North is up. Row 0 is the top of the map.\n";
+}
+
+void Dungeon::save(std::ostream& out) const
+{
+    // Solid rock never changes, so only the rooms are written.
+    for (const std::vector<Room>& row : m_grid)
+    {
+        for (const Room& room : row)
+        {
+            if (!room.isWall())
+            {
+                room.save(out);
+            }
+        }
+    }
+
+    for (const std::unique_ptr<Enemy>& enemy : m_enemies)
+    {
+        enemy->save(out);
+    }
+
+    m_trader.save(out);
+}
+
+bool Dungeon::load(std::istream& in)
+{
+    // The loops go through the rooms and the enemies in the same order save
+    // did, so each one reads the lines it wrote.
+    for (std::vector<Room>& row : m_grid)
+    {
+        for (Room& room : row)
+        {
+            if (!room.isWall() && !room.load(in))
+            {
+                return false;
+            }
+        }
+    }
+
+    for (const std::unique_ptr<Enemy>& enemy : m_enemies)
+    {
+        if (!enemy->load(in))
+        {
+            return false;
+        }
+    }
+
+    return m_trader.load(in);
 }
