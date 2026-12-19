@@ -22,15 +22,16 @@ The game could be played from start to finish, but six things were still missing
 5. **Use item listed things that cannot be used.**
 6. **The name of the Vault Crown was typed in two files.**
 
-### Feedback I applied
+### What I planned at the end of Week 3
 
-The feedback on Milestone 3 said to prioritize save and load, persistent high scores, and the cleanup I had already identified.
+My Week 3 stand-up listed what I wanted to do next. This is what happened to each thing.
 
-| Feedback | What I did | Issue |
+| Plan | What I did | Issue |
 |---|---|---|
-| Save and load | A run can be saved from the quit menu and continued from the main menu. | #6 |
-| Persistent high scores | The five best runs are kept in a file and read back when the game starts. | #41 |
-| Remaining cleanup | The crown name is in one constant, the enemies are held in `unique_ptr`, and Use item only lists potions. | #36, #44, #42 |
+| Save and Load with File I/O | A run can be saved from the quit menu and continued from the main menu. | #6 |
+| Keep the best score when the program closes | The five best runs are kept in a file and read back when the game starts. | #41 |
+| Keep the name of the Vault Crown in one place | It is one constant that the dungeon and the win check both use. | #36 |
+| A last round of testing and cleanup | The enemies are held in `unique_ptr`, Use item only lists potions, and the whole game was replayed. | #44, #42, #45 |
 
 ## Final features added
 
@@ -53,8 +54,8 @@ difficulty=Rising Tide
 health=30
 attack=5
 row=1
-col=1
-moves=2
+col=0
+moves=1
 inventory=1
 item=1|3|Rusty Sword
 page=0
@@ -68,10 +69,12 @@ floor=0
 hidden=0
 ...
 enemy=Vault Rat
-enemyHealth=0
+enemyHealth=8
 ...
 file=end of save
 ```
+
+These lines are from a real save, one move into a run. An item is one line with its type, its value and its name. A list of items starts with a line that says how many there are, like `inventory=1` or `floor=0`.
 
 Each class writes and reads its own lines:
 
@@ -189,7 +192,7 @@ The full results are in `docs/validation/milestone4-testing.md`. In short, on th
 | Whole game on every difficulty and background | 120 runs, every one ended in a win or a normal defeat. |
 | Save, close the program and continue after every step of a full run | Won on all three difficulties with the same totals as an unbroken run. |
 | Damaged save files | 1,787 files. Every one was refused or loaded without a crash. |
-| Bad input on every prompt | 16 kinds of bad input at 12 prompts, all rejected and asked again. |
+| Bad input on every prompt | 13 prompts. Every bad entry was rejected and the prompt was asked again. |
 | Every menu choice, both ways of quitting, and input closing | All behaved as expected, and the program always ended with exit code 0. |
 | Bugs fixed in earlier weeks | Still fixed. |
 

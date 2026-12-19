@@ -42,7 +42,7 @@ Every run ended in a win or a normal defeat and the program closed with exit cod
 
 ## Run 4 - Bad input on the changed menus
 
-On December 16 the main menu had four choices. It has five in the final build, and Run 9 tests it again.
+On December 16 the main menu had four choices. It has five in the final build, and Run 10 tests it again.
 
 `5abc`, `abc5`, `3.5`, `-1`, `banana`, `!@#`, `99`, `2abc` and a blank line at each prompt.
 
@@ -79,7 +79,7 @@ The full route visits all 13 rooms and finds all 4 journal pages. 10 runs with e
 
 Giving the crown back always costs exactly 200 gold, which is what the crown is worth.
 
-The short route goes straight to the crown through 6 rooms and finds no journal pages. 10 runs on each difficulty as a Guard, attacking only.
+The short route goes straight to the crown and does not find all the journal pages, so no choice is offered at the crown. 10 runs on each difficulty as a Guard.
 
 | Difficulty | Wins |
 |---|---|
@@ -87,7 +87,7 @@ The short route goes straight to the crown through 6 rooms and finds no journal 
 | Rising Tide | 10 of 10 |
 | High Tide | 5 of 10 |
 
-A defeat was also played on purpose on each difficulty by fighting everything as a Smuggler with no healing. Every defeat showed "Game over", the score with no speed bonus, the run summary, and went back to the main menu.
+A defeat was also played on purpose on each difficulty by fighting everything as a Smuggler with no healing. Every defeat showed "Game over" and the ending Lost to the Vault, and went back to the main menu.
 
 All 120 runs and the 3 defeats ended with exit code 0. Every win showed 13 of 13 rooms and 4 of 4 enemies on the full route.
 
@@ -104,7 +104,7 @@ All 120 runs and the 3 defeats ended with exit code 0. Every win showed 13 of 13
 |---|---|---|
 | Run summary | Shows `Ending:` with the right name every time. | Pass |
 | Give the crown back | The crown is not in the final score list and the total is 200 lower. | Pass |
-| Bad input at the crown choice (13 entries, including 0 and 3) | All rejected and asked again. | Pass |
+| Bad input at the crown choice (18 entries, including 0 and 3) | All rejected and asked again. | Pass |
 | Top scores after a win | Says "made it out". | Pass |
 
 ## Run 8 - Save and Load (#6)
@@ -138,7 +138,7 @@ A real save file of 136 lines was damaged in different ways and then loaded with
 | How the file was damaged | Files | Refused with a message | Loaded and played | Crashes |
 |---|---|---|---|---|
 | Cut short after every line, including an empty file | 136 | 136 | 0 | 0 |
-| Every line changed 11 ways: empty, letters, a negative number, a number that is too big, a different number, an item line, a room name, the line removed, the line doubled | 1,496 | 1,374 | 122 | 0 |
+| Every line changed 11 ways: empty, letters, -1, 0, 2, a number too big for an int, a broken item, a made-up item, a room name, the line removed, the line doubled | 1,496 | 1,374 | 122 | 0 |
 | Random characters written over 1 to 6 places | 150 | 147 | 3 | 0 |
 | Not text at all, the wrong format number, the whole file written twice, an extra line at the end, an extra blank line at the end | 5 | 5 | 0 | 0 |
 | **Total** | **1,787** | **1,662** | **125** | **0** |
@@ -164,10 +164,10 @@ This test found a bug. The first time it was run, a file with extra text after i
 | Shrine | 16 of 16 | Pass |
 | Trade | 16 of 16 | Pass |
 | Trade: which treasure to pay with | 16 of 16 | Pass |
-| Crown choice | 13 of 13 | Pass |
+| Crown choice (the same 16 plus `0` and `3`) | 18 of 18 | Pass |
 | Name: blank, spaces, a tab, 21 letters, 5,000 letters | 5 of 5 | Pass |
 
-The same run was then played to a win, so none of the bad input left the game in a broken state.
+Both runs were then played to a win, so none of the bad input left the game in a broken state. The crown choice was tested in a second run, because it is only offered to a player with all 4 journal pages.
 
 ## Run 11 - Every menu choice and the earlier bugs (#45)
 
@@ -182,7 +182,8 @@ The same run was then played to a win, so none of the bad input left the game in
 | View character, View map, Read journal | Each prints its screen. | Pass |
 | Move north and west from the start | "outer wall" | Pass |
 | Move into solid rock | "Solid rock blocks the way." | Pass |
-| Stay here | Back to the game menu, no move counted. | Pass |
+| Stay here | Back to the game menu, and no move is counted. The save file still said `moves=0`. | Pass |
+| Use item while carrying 2 potions, a sword and treasure | Lists the 2 potions only. | Pass |
 | Walk into a guarded room | The fight starts. | Pass |
 | Run from a fight | Back in the room the player came from. | Pass |
 | Choice 8 in a room with no extra action | Rejected. | Pass |
