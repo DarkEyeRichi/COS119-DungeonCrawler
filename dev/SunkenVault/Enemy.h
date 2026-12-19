@@ -36,7 +36,6 @@ public:
     const std::string& getName() const;
     int getHealth() const;
     int getMaxHealth() const;
-    EnemyTrait getTrait() const;
     bool isAlive() const;
 
     // One sentence that warns the player what this enemy does.

@@ -30,11 +30,6 @@ int Enemy::getMaxHealth() const
     return m_maxHealth;
 }
 
-EnemyTrait Enemy::getTrait() const
-{
-    return m_trait;
-}
-
 bool Enemy::isAlive() const
 {
     return m_health > 0;
