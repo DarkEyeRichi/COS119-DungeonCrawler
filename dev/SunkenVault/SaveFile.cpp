@@ -5,6 +5,7 @@
 
 #include <cstdio>
 #include <fstream>
+#include <string>
 
 // The first and last lines of every save file. The number is the version
 // of the format. If the format ever changes the number changes with it, and
@@ -116,6 +117,15 @@ bool SaveFile::load(Player& player, Dungeon& dungeon) const
     }
 
     if (!SaveFormat::readText(file, "file", end) || end != FILE_END)
+    {
+        return false;
+    }
+
+    // Nothing may come after the last line. If getline can still read
+    // something, the file has more in it than a save should.
+    std::string extra;
+
+    if (std::getline(file, extra))
     {
         return false;
     }
