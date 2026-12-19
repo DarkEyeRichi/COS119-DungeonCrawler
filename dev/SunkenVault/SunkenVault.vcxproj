@@ -81,6 +81,8 @@
     <ClCompile Include="Input.cpp" />
     <ClCompile Include="Random.cpp" />
     <ClCompile Include="Journal.cpp" />
+    <ClCompile Include="SaveFile.cpp" />
+    <ClCompile Include="SaveFormat.cpp" />
     <ClCompile Include="ScoreBoard.cpp" />
     <ClCompile Include="Difficulty.cpp" />
     <ClCompile Include="TradeMenu.cpp" />
@@ -99,6 +101,8 @@
     <ClInclude Include="Input.h" />
     <ClInclude Include="Random.h" />
     <ClInclude Include="Journal.h" />
+    <ClInclude Include="SaveFile.h" />
+    <ClInclude Include="SaveFormat.h" />
     <ClInclude Include="ScoreBoard.h" />
     <ClInclude Include="Difficulty.h" />
     <ClInclude Include="TradeMenu.h" />

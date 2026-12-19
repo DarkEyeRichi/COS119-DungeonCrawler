@@ -310,3 +310,51 @@ void Dungeon::printMap(int playerRow, int playerCol) const
     std::cout << "  ~ = revealed by the shrine but not visited yet\n";
     std::cout << "  North is up. Row 0 is the top of the map.\n";
 }
+
+void Dungeon::save(std::ostream& out) const
+{
+    // Solid rock never changes, so only the rooms are written.
+    for (const std::vector<Room>& row : m_grid)
+    {
+        for (const Room& room : row)
+        {
+            if (!room.isWall())
+            {
+                room.save(out);
+            }
+        }
+    }
+
+    for (const std::unique_ptr<Enemy>& enemy : m_enemies)
+    {
+        enemy->save(out);
+    }
+
+    m_trader.save(out);
+}
+
+bool Dungeon::load(std::istream& in)
+{
+    // The loops go through the rooms and the enemies in the same order save
+    // did, so each one reads the lines it wrote.
+    for (std::vector<Room>& row : m_grid)
+    {
+        for (Room& room : row)
+        {
+            if (!room.isWall() && !room.load(in))
+            {
+                return false;
+            }
+        }
+    }
+
+    for (const std::unique_ptr<Enemy>& enemy : m_enemies)
+    {
+        if (!enemy->load(in))
+        {
+            return false;
+        }
+    }
+
+    return m_trader.load(in);
+}

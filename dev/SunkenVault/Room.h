@@ -3,6 +3,8 @@
 #include "Enemy.h"
 #include "Item.h"
 
+#include <istream>
+#include <ostream>
 #include <string>
 #include <vector>
 
@@ -72,6 +74,15 @@ public:
     const std::string& getTrapDescription() const;
     int getTrapDamage() const;
     void disarmTrap();
+
+    // Writes what can change in a room during a run: whether it has been
+    // visited, revealed and used, whether its trap is still armed, and the
+    // items on the floor and hidden in it. The enemy is saved by the Dungeon.
+    void save(std::ostream& out) const;
+
+    // Reads back what save wrote. Returns false when the file is damaged
+    // or the lines belong to a different room.
+    bool load(std::istream& in);
 
 private:
     std::string m_name;

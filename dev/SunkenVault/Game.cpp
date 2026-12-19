@@ -22,8 +22,11 @@ const int BONUS_MOVE_LIMIT = 25;
 // is created in the folder the game is started from.
 const std::string SCORE_FILE_NAME = "sunken_vault_scores.txt";
 
+// Where a saved run is kept. It goes in the same folder as the scores.
+const std::string SAVE_FILE_NAME = "sunken_vault_save.txt";
+
 Game::Game()
-    : m_scores(SCORE_FILE_NAME)
+    : m_scores(SCORE_FILE_NAME), m_saveFile(SAVE_FILE_NAME)
 {
 }
 
@@ -34,29 +37,23 @@ void Game::run()
     while (running)
     {
         showTitle();
+        showMainMenu();
 
-        if (!m_scores.isEmpty())
-        {
-            std::cout << "Score to beat: " << m_scores.getBest().score << " gold by "
-                      << m_scores.getBest().playerName << "\n";
-        }
-
-        std::cout << "1. New Game\n";
-        std::cout << "2. How to Play\n";
-        std::cout << "3. Top scores\n";
-        std::cout << "4. Quit\n";
-
-        int choice = Input::readChoice("Choose an option", 1, 4);
+        int choice = Input::readChoice("Choose an option", 1, 5);
 
         if (choice == 1)
         {
-            playGame();
+            startNewGame();
         }
         else if (choice == 2)
         {
-            showHowToPlay();
+            continueGame();
         }
         else if (choice == 3)
+        {
+            showHowToPlay();
+        }
+        else if (choice == 4)
         {
             m_scores.print();
             Input::waitForEnter();
@@ -78,9 +75,44 @@ void Game::showTitle() const
     std::cout << "==========================================\n";
 }
 
+void Game::showMainMenu() const
+{
+    if (!m_scores.isEmpty())
+    {
+        std::cout << "Score to beat: " << m_scores.getBest().score << " gold by "
+                  << m_scores.getBest().playerName << "\n";
+    }
+
+    std::cout << "1. New Game\n";
+    std::cout << "2. Continue - " << describeSavedRun() << "\n";
+    std::cout << "3. How to Play\n";
+    std::cout << "4. Top scores\n";
+    std::cout << "5. Quit\n";
+}
+
+std::string Game::describeSavedRun() const
+{
+    if (!m_saveFile.exists())
+    {
+        return "no saved run yet";
+    }
+
+    SaveHeader header;
+
+    if (!m_saveFile.readHeader(header))
+    {
+        return "the save file is damaged";
+    }
+
+    return header.playerName + " the " + getBackgroundName(header.background)
+        + ", " + header.difficulty.name;
+}
+
 void Game::showHowToPlay() const
 {
-    std::cout << "\n--- How to Play ---\n";
+    // The instructions are split over two screens so the first lines do not
+    // scroll off the top of the console before they can be read.
+    std::cout << "\n--- How to Play (1 of 2): Exploring ---\n";
     std::cout << "You are exploring a flooded vault one room at a time.\n";
     std::cout << "- Every choice is made by typing the number next to it and pressing Enter.\n";
     std::cout << "- A new game starts by picking a background. Each one changes how you start.\n";
@@ -88,6 +120,20 @@ void Game::showHowToPlay() const
     std::cout << "  makes every enemy stronger. A harder run pays a bigger speed bonus.\n";
     std::cout << "- Move north, south, east or west to explore. Solid rock blocks some paths.\n";
     std::cout << "- The Move menu shows what lies in each direction before you choose.\n";
+    std::cout << "- Pick up items you find. A weapon in your inventory raises your attack.\n";
+    std::cout << "- Look around searches the room. It can find hidden treasure, and it spots\n";
+    std::cout << "  traps before they go off. Grabbing items without looking first is a risk.\n";
+    std::cout << "- Use View map to see where you have been.\n";
+    std::cout << "- Some rooms add an extra choice to the menu. The Quiet Shrine grants one\n";
+    std::cout << "  blessing per run: full health, +1 attack, or the whole map.\n";
+    std::cout << "- A ghost in the Smuggler's Cache trades potions and a better weapon for\n";
+    std::cout << "  treasure. Treasure you trade away is not counted in your score.\n";
+    std::cout << "- Journal pages are scattered around the vault. Read journal shows the ones\n";
+    std::cout << "  you have found. Together they tell how the vault flooded.\n";
+
+    Input::waitForEnter();
+
+    std::cout << "\n--- How to Play (2 of 2): Fighting, winning and saving ---\n";
     std::cout << "- Some rooms are guarded. You can attack or run back the way you came.\n";
     std::cout << "- Every hit does a little more or less damage, so no two fights go the same way.\n";
     std::cout << "- Any attack can miss, and a critical hit does double damage. That goes for\n";
@@ -96,28 +142,21 @@ void Game::showHowToPlay() const
     std::cout << "  one heals itself and one hits harder when it is hurt. The fight tells you which.\n";
     std::cout << "- A beaten enemy can leave something behind. Some drops are certain and some\n";
     std::cout << "  are down to luck. Use Pick up items to take them.\n";
-    std::cout << "- Pick up items you find. A weapon in your inventory raises your attack.\n";
-    std::cout << "- Look around searches the room. It can find hidden treasure, and it spots\n";
-    std::cout << "  traps before they go off. Grabbing items without looking first is a risk.\n";
     std::cout << "- Use item lets you drink a potion to recover health, even during a fight.\n";
+    std::cout << "- If your health reaches 0, the run is over.\n";
     std::cout << "- Find the " << CROWN_NAME << " at the bottom of the vault to win.\n";
     std::cout << "- Treasure you are carrying when the run ends is added up as your score.\n";
     std::cout << "- Winning in fewer than 25 moves adds a speed bonus. The end of a run also\n";
     std::cout << "  shows a summary. The five best runs are kept under Top scores on the main\n";
     std::cout << "  menu, and they are still there the next time you play.\n";
-    std::cout << "- Use View map to see where you have been.\n";
-    std::cout << "- Some rooms add an extra choice to the menu. The Quiet Shrine grants one\n";
-    std::cout << "  blessing per run: full health, +1 attack, or the whole map.\n";
-    std::cout << "- A ghost in the Smuggler's Cache trades potions and a better weapon for\n";
-    std::cout << "  treasure. Treasure you trade away is not counted in your score.\n";
-    std::cout << "- Journal pages are scattered around the vault. Read journal shows the ones\n";
-    std::cout << "  you have found. Together they tell how the vault flooded.\n";
-    std::cout << "- If your health reaches 0, the run is over.\n";
+    std::cout << "- Quit to main menu lets you save the run first. Continue on the main menu\n";
+    std::cout << "  picks it up again, even after the game has been closed. There is one save,\n";
+    std::cout << "  and it is removed when that run ends.\n";
 
     Input::waitForEnter();
 }
 
-void Game::playGame()
+void Game::startNewGame()
 {
     std::string name = Input::readLine("\nWhat is your name, explorer? ", MAX_NAME_LENGTH);
     Background background = chooseBackground();
@@ -135,6 +174,56 @@ void Game::playGame()
               << ". The way out is gone. The only path is deeper.\n";
     describeRoom(startRoom);
 
+    playRun(player, dungeon, false);
+}
+
+void Game::continueGame()
+{
+    if (!m_saveFile.exists())
+    {
+        std::cout << "\nThere is no saved run yet. Start a New Game, then choose Quit to main menu\n";
+        std::cout << "and Save and quit. After that the run can be continued from here.\n";
+        Input::waitForEnter();
+        return;
+    }
+
+    SaveHeader header;
+
+    if (!m_saveFile.readHeader(header))
+    {
+        showDamagedSave();
+        return;
+    }
+
+    // The header has what the two constructors need. The rest of the file
+    // then fills in everything that changed during the run.
+    Player player(header.playerName, header.background);
+    Dungeon dungeon(header.difficulty);
+
+    if (!m_saveFile.load(player, dungeon))
+    {
+        // player and dungeon are only half loaded here. They are local to
+        // this function, so returning throws both of them away.
+        showDamagedSave();
+        return;
+    }
+
+    std::cout << "\nWelcome back, " << player.getName() << " the " << player.getBackgroundName()
+              << ". The water has not gone down.\n";
+    describeRoom(dungeon.getRoom(player.getRow(), player.getCol()));
+
+    playRun(player, dungeon, true);
+}
+
+void Game::showDamagedSave() const
+{
+    std::cout << "\nThe save file (" << SAVE_FILE_NAME << ") is damaged and cannot be loaded.\n";
+    std::cout << "Nothing was changed. Saving a new run will replace the file.\n";
+    Input::waitForEnter();
+}
+
+void Game::playRun(Player& player, Dungeon& dungeon, bool fromSave)
+{
     bool playing = true;
 
     while (playing)
@@ -147,17 +236,31 @@ void Game::playGame()
 
         // The run also ends as soon as the crown is in the inventory, or
         // when the player's health runs out.
-        if (player.hasItem(CROWN_NAME))
+        bool won = player.hasItem(CROWN_NAME);
+
+        if (won || !player.isAlive())
         {
-            std::cout << "\n*** You lift the " << CROWN_NAME << " out of the black water. ***\n";
-            std::cout << "The vault is yours, " << player.getName() << ". You win!\n";
-            finishRun(player, dungeon, true);
-            playing = false;
-        }
-        else if (!player.isAlive())
-        {
-            std::cout << "\nYou have fallen in the Sunken Vault. Game over.\n";
-            finishRun(player, dungeon, false);
+            if (won)
+            {
+                std::cout << "\n*** You lift the " << CROWN_NAME << " out of the black water. ***\n";
+                std::cout << "The vault is yours, " << player.getName() << ". You win!\n";
+            }
+            else
+            {
+                std::cout << "\nYou have fallen in the Sunken Vault. Game over.\n";
+            }
+
+            finishRun(player, dungeon, won);
+
+            if (fromSave)
+            {
+                // A finished run cannot be continued. Without this the same
+                // save could be loaded and won again and again.
+                m_saveFile.erase();
+                std::cout << "This run is over, so its save has been removed.\n";
+            }
+
+            Input::waitForEnter();
             playing = false;
         }
     }
@@ -196,7 +299,7 @@ bool Game::doGameAction(int choice, Player& player, Dungeon& dungeon, Room& room
     switch (choice)
     {
     case 0:
-        if (confirmQuit())
+        if (leaveRun(player, dungeon))
         {
             std::cout << "\nYou leave the vault behind... for now.\n";
             return false;
@@ -287,8 +390,6 @@ void Game::finishRun(const Player& player, const Dungeon& dungeon, bool won)
     showScore(player, speedBonus, bonusPerMove, won);
     showRunSummary(player, dungeon);
     recordScore(player, dungeon, player.getTreasureValue() + speedBonus, won);
-
-    Input::waitForEnter();
 }
 
 int Game::getSpeedBonus(const Player& player, int bonusPerMove, bool won) const
@@ -392,16 +493,36 @@ void Game::recordScore(const Player& player, const Dungeon& dungeon, int score, 
     }
 }
 
-bool Game::confirmQuit() const
+bool Game::leaveRun(const Player& player, const Dungeon& dungeon)
 {
-    // There is no save file yet, so quitting throws the whole run away.
-    // Asking first means one wrong key at the game menu cannot do that.
-    std::cout << "\nQuit to the main menu? Your progress in this run will be lost.\n";
-    std::cout << "1. Yes, quit\n";
-    std::cout << "2. No, keep playing\n";
+    // Asking first means one wrong key at the game menu cannot end a run.
+    std::cout << "\nLeave the vault?\n";
+    std::cout << "1. Save and quit       - come back to this run with Continue on the main menu.\n";
+    std::cout << "                         There is one save, so this replaces any run saved before.\n";
+    std::cout << "2. Quit without saving - everything since your last save is lost\n";
+    std::cout << "3. Keep playing\n";
 
-    int choice = Input::readChoice("Choose an option", 1, 2);
-    return choice == 1;
+    int choice = Input::readChoice("Choose an option", 1, 3);
+
+    if (choice == 3)
+    {
+        return false;
+    }
+
+    if (choice == 1)
+    {
+        if (!m_saveFile.save(player, dungeon))
+        {
+            // Leaving now would lose the run, so the player stays in it.
+            std::cout << "\nThe run could not be saved to " << SAVE_FILE_NAME
+                      << ". You are still in the vault.\n";
+            return false;
+        }
+
+        std::cout << "\nRun saved to " << SAVE_FILE_NAME << ".\n";
+    }
+
+    return true;
 }
 
 void Game::describeRoom(const Room& room) const

@@ -1,6 +1,30 @@
 #include "Player.h"
 
+#include "SaveFormat.h"
+
 #include <iostream>
+
+// Limits for the numbers in a save file. They are far above anything a real
+// run reaches. They only stop a damaged file from being loaded as if it
+// were real.
+const int MAX_SAVED_ATTACK = 99;
+const int MAX_SAVED_POSITION = 99;
+const int MAX_SAVED_MOVES = 100000;
+
+std::string getBackgroundName(Background background)
+{
+    if (background == Background::Diver)
+    {
+        return "Diver";
+    }
+
+    if (background == Background::Guard)
+    {
+        return "Guard";
+    }
+
+    return "Smuggler";
+}
 
 Player::Player(const std::string& name, Background background)
     : m_name(name), m_background(background), m_health(30), m_maxHealth(30), m_baseAttack(4),
@@ -37,17 +61,9 @@ Background Player::getBackground() const
 
 std::string Player::getBackgroundName() const
 {
-    if (m_background == Background::Diver)
-    {
-        return "Diver";
-    }
-
-    if (m_background == Background::Guard)
-    {
-        return "Guard";
-    }
-
-    return "Smuggler";
+    // :: in front of the name means the function outside the class, the one
+    // that takes a Background. Without it this function would call itself.
+    return ::getBackgroundName(m_background);
 }
 
 int Player::getHealth() const
@@ -210,4 +226,32 @@ void Player::printStatus() const
     {
         std::cout << "  " << (i + 1) << ". " << m_inventory[i].getDescription() << "\n";
     }
+}
+
+void Player::save(std::ostream& out) const
+{
+    SaveFormat::writeNumber(out, "health", m_health);
+    SaveFormat::writeNumber(out, "attack", m_baseAttack);
+    SaveFormat::writeNumber(out, "row", m_row);
+    SaveFormat::writeNumber(out, "col", m_col);
+    SaveFormat::writeNumber(out, "moves", m_moveCount);
+    SaveFormat::writeItems(out, "inventory", m_inventory);
+    m_journal.save(out);
+}
+
+bool Player::load(std::istream& in)
+{
+    // The lines are read in the order save wrote them. && stops at the first
+    // read that fails, so nothing after a damaged line is read.
+    //
+    // The maximum health comes from the background, so the saved health can
+    // be checked against it. It starts at 1 because a run cannot be saved
+    // after the player has fallen.
+    return SaveFormat::readNumber(in, "health", 1, m_maxHealth, m_health)
+        && SaveFormat::readNumber(in, "attack", 1, MAX_SAVED_ATTACK, m_baseAttack)
+        && SaveFormat::readNumber(in, "row", 0, MAX_SAVED_POSITION, m_row)
+        && SaveFormat::readNumber(in, "col", 0, MAX_SAVED_POSITION, m_col)
+        && SaveFormat::readNumber(in, "moves", 0, MAX_SAVED_MOVES, m_moveCount)
+        && SaveFormat::readItems(in, "inventory", m_inventory)
+        && m_journal.load(in);
 }

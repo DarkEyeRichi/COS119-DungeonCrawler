@@ -3,6 +3,8 @@
 #include "Item.h"
 #include "Journal.h"
 
+#include <istream>
+#include <ostream>
 #include <string>
 #include <vector>
 
@@ -14,6 +16,9 @@ enum class Background
     Guard,
     Smuggler
 };
+
+// The background as a word for menus, for example "Diver".
+std::string getBackgroundName(Background background);
 
 // The character the user controls: health, attack, position and inventory.
 class Player
@@ -73,6 +78,15 @@ public:
 
     // Prints health, attack and everything in the inventory.
     void printStatus() const;
+
+    // Writes everything about the character that can change during a run.
+    // The name and the background are not written here. The save file keeps
+    // them at the top, because a Player cannot be created without them.
+    void save(std::ostream& out) const;
+
+    // Reads back what save wrote. Returns false when the file is damaged.
+    // After a false the player is only half loaded and must not be used.
+    bool load(std::istream& in);
 
 private:
     std::string m_name;

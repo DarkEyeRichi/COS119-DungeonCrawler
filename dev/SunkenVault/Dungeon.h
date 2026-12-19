@@ -5,7 +5,9 @@
 #include "Room.h"
 #include "Trader.h"
 
+#include <istream>
 #include <memory>
+#include <ostream>
 #include <string>
 #include <vector>
 
@@ -54,6 +56,14 @@ public:
 
     // Draws the grid and marks where the player is standing.
     void printMap(int playerRow, int playerCol) const;
+
+    // Writes every room, every enemy and the trader to the save file. The
+    // layout is not written, because the dungeon is always built the same way.
+    void save(std::ostream& out) const;
+
+    // Reads back what save wrote. Returns false when the file is damaged.
+    // After a false the dungeon is only half loaded and must not be used.
+    bool load(std::istream& in);
 
 private:
     void buildLayout();

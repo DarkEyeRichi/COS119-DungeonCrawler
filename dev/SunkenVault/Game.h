@@ -5,13 +5,15 @@
 #include "Enemy.h"
 #include "Player.h"
 #include "Room.h"
+#include "SaveFile.h"
 #include "ScoreBoard.h"
 
 #include <string>
 
 // Runs the main menu and one run of the dungeon, and connects the Player,
 // the Dungeon and the Rooms. Fights are handed to the Combat class, the
-// Use item menu to InventoryMenu and trading to TradeMenu.
+// Use item menu to InventoryMenu, trading to TradeMenu and the save file
+// to SaveFile.
 class Game
 {
 public:
@@ -24,12 +26,30 @@ public:
 private:
     // --- Main menu ---
     void showTitle() const;
+
+    // Prints the score to beat and the five choices.
+    void showMainMenu() const;
+
+    // The text next to Continue on the main menu: whose run is saved, or
+    // that there is nothing to continue.
+    std::string describeSavedRun() const;
+
     void showHowToPlay() const;
 
     // --- One run ---
 
-    // One full run, from naming the character to winning, dying or quitting.
-    void playGame();
+    // Asks for a name, a background and a difficulty, then starts a run.
+    void startNewGame();
+
+    // Loads the saved run and carries on with it. Says why when it cannot.
+    void continueGame();
+
+    // Tells the player the save file cannot be used.
+    void showDamagedSave() const;
+
+    // The game menu, repeated until the run is won, lost or left.
+    // fromSave is true when the run was loaded from the save file.
+    void playRun(Player& player, Dungeon& dungeon, bool fromSave);
 
     // Shows the three backgrounds with what each one changes and returns
     // the one the player picks.
@@ -46,14 +66,15 @@ private:
     // Returns false when the player quits the run.
     bool doGameAction(int choice, Player& player, Dungeon& dungeon, Room& room);
 
-    // Asks the player to confirm before a run is abandoned.
-    // Returns true only when they choose to quit.
-    bool confirmQuit() const;
+    // Asks how the player wants to leave: save first, leave without saving,
+    // or stay. Returns true when the run should end. A save that fails
+    // keeps the player in the run so nothing is lost.
+    bool leaveRun(const Player& player, const Dungeon& dungeon);
 
     // --- End of a run ---
 
-    // Shows the score and the run summary, updates the score board and
-    // waits for Enter. Used after a win and after a defeat.
+    // Shows the score and the run summary and updates the score board.
+    // Used after a win and after a defeat.
     void finishRun(const Player& player, const Dungeon& dungeon, bool won);
 
     // The bonus for winning in few moves. It is 0 after a defeat.
@@ -125,4 +146,7 @@ private:
 
     // The best runs, from this session and from earlier ones.
     ScoreBoard m_scores;
+
+    // The one run that can be saved and continued later.
+    SaveFile m_saveFile;
 };
