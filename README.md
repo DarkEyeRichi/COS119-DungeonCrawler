@@ -6,6 +6,24 @@ Hello my name is Richard Luna. I am a student from Full Sail. The purpose of thi
 
 <br>
 
+## 🎮 &nbsp; Sunken Vault
+
+Sunken Vault is my project for this course. It is a text-based dungeon crawler written in C++ as a Visual Studio Console Application. You explore a flooded vault one room at a time, fight four kinds of enemies, trade with a ghost, collect the pages of an old journal and try to reach the Vault Crown at the bottom. A run can be saved and continued later, and the five best scores are kept between sessions.
+
+To build and run it:
+
+1. Open dev/SunkenVault/SunkenVault.sln in Visual Studio 2022.
+2. Choose Debug and x64 at the top of the window.
+3. Press Ctrl+F5 to build the game and start it.
+
+Every choice in the game is made by typing the number next to it and pressing Enter. How to Play on the main menu explains the rest.
+
+The code is in the dev folder, the documentation for each milestone is in the docs folder, and the screenshots are in the images folder. The final version is described in docs/Milestone4.md.
+
+![The main menu and the start of a run](images/final-run.png)
+
+<br>
+
 ## 📢 &nbsp; Weekly Stand Up
 
 Each week I will summarize my milestone activity and progress by writing a stand-up. A stand-up is meant to be a succinct update on how things are going. Use these prompts as a guide on what to write about:
@@ -80,4 +98,22 @@ Before Week 4 I plan to design the save file and start Save and Load with File I
 
 ### Week 4
 
-My final stand up...
+🔎 **Overview**
+
+This week I finished Sunken Vault. I added Save and Load, so a run can be saved from the quit menu and continued from the main menu, even after the game has been closed. The five best scores are kept in a file too. A player who finds all four journal pages now gets a choice at the crown, and each choice has its own ending. I also fixed the Use item menu so it only lists potions.
+
+🧹 **Project Wrap-Up**
+
+Before submitting I cleaned up how the dungeon holds its enemies. It used to create them with new and delete them in its destructor. Now they are in a vector of unique_ptr, so they are deleted on their own and the destructor is gone. Each class writes and reads its own part of the save file, so Game does not need to know what is inside a Player or a Room. I split How to Play into two screens so it no longer scrolls off the console, and the name of the Vault Crown is in one place. Then I replayed the whole game and not only the new parts: every menu choice, bad input on every prompt, a win and a defeat on all three difficulties, and the bugs I fixed in earlier weeks.
+
+🧟 **Challenges**
+
+The hardest part was loading. A Player cannot be created without a name and a background, and a Dungeon cannot be built without a difficulty, so those three had to go at the top of the save file and be read before anything else. The other problem was a damaged save file. I did not want a file that someone edited by hand to crash the game, so every line is checked and the load stops at the first line that is wrong. I tested that by cutting the file short at every line and by changing every line, more than 1,700 files in all. None of them crashed the game, and that testing found one mistake: a file with extra text after its last line was still accepted, so I fixed that.
+
+🏆 **Biggest Takeaway**
+
+The most valuable thing I learned was how to stay organized with GitHub. I barely used it before this course, because most of my games were made on Roblox. Writing an Issue before the code, moving it across the board and merging through a pull request made me finish one thing at a time, and I always knew what was left. I want to use it the same way on a project with a team.
+
+🔮 **Future Development**
+
+I would add more than one save slot and let the player save in the middle of a run without leaving it. After that I would add a second floor with new rooms and enemies, and more endings, for example for a player who avoids every fight they can. I would also like to read the map from a file, so a new dungeon could be made without changing the code.
