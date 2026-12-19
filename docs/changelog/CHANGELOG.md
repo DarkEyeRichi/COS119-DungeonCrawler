@@ -125,18 +125,40 @@ Progress notes for **Sunken Vault**, a text-based dungeon crawler built as a Vis
 
 ### Added
 
+- **Save and Load:** Quit to main menu now asks Save and quit, Quit without saving, or Keep playing. The main menu has a Continue choice that shows whose run is saved. The run is kept in `sunken_vault_save.txt`.
+- `SaveFile` class in its own `.h` and `.cpp` file. It writes and reads the header (name, background, difficulty) and the first and last lines of the file.
+- `SaveFormat` namespace with the functions every class uses to write and read a line of the save file.
+- `save` and `load` functions in `Player`, `Journal`, `Room`, `Enemy`, `Trader` and `Dungeon`. Each class saves its own part.
 - **Saved top scores:** a new `ScoreBoard` class keeps the five best runs in `sunken_vault_scores.txt`, with the name, background, difficulty and result of each one. The file is read when the game starts and written after a run that makes the board.
-- A Top scores choice on the main menu. Quit moved from 3 to 4.
+- A Top scores choice on the main menu.
+- **Endings:** a player who found all 4 journal pages chooses to keep the crown or give it back. There are four endings: The Crown Taker, The Thief Who Knew, The Warden's Rest and Lost to the Vault. The run summary names the ending.
+- `EndingScene` namespace and the `Ending` enum in `Ending.h` and `Ending.cpp`.
+- Five final screenshots in `/images`.
 
 ### Changed
 
+- The dungeon keeps its enemies in a `std::vector<std::unique_ptr<Enemy>>`. The destructor that deleted them is gone, and so are the two lines that turned off copying, because a `unique_ptr` cannot be copied anyway.
+- The main menu is now 1 New Game, 2 Continue, 3 How to Play, 4 Top scores, 5 Quit.
+- `Game::playGame` was split into `startNewGame`, `continueGame` and `playRun`.
+- `Game::finishRun` and `Game::showRunSummary` take an `Ending` and not a `bool`.
+- `getBackgroundName(Background)` is a function outside the `Player` class, so a background can be named without a `Player`.
+- How to Play is two screens, and it explains saving and the endings.
 - The name of the Vault Crown is in one constant, `CROWN_NAME`. The dungeon and the win check both use it.
 - The main menu shows the score to beat and who set it. It used to be the best score of the session only.
 - The end of a run says what place it got on the score board.
+- The score board says "made it out" for a win. It said "took the crown", which is no longer true for every win.
 
 ### Fixed
 
 - Use item listed treasure and weapons, which cannot be used. It only lists potions now.
+- Quitting in the middle of a run lost the run. It can be saved first.
+- The best score was lost when the program closed.
+- A save file with extra text after its last line was still loaded. It is refused now.
+
+### Removed
+
+- `Dungeon::~Dungeon()` and the deleted copy constructor and copy assignment.
+- `Game::confirmQuit`, replaced by `Game::leaveRun`.
 
 ### Tested
 
