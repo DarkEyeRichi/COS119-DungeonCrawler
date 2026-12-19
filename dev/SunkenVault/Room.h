@@ -43,8 +43,8 @@ public:
     bool isFeatureUsed() const;
     void markFeatureUsed();
 
-    // The room does not own its enemy. The Dungeon creates and deletes every
-    // Enemy; the room only keeps a pointer to the one standing in it.
+    // The room does not own its enemy. The Dungeon owns every Enemy through
+    // a unique_ptr. The room only keeps a plain pointer to the one standing in it.
     // The pointer is nullptr when the room has no enemy.
     void setEnemy(Enemy* enemy);
     Enemy* getEnemy() const;
