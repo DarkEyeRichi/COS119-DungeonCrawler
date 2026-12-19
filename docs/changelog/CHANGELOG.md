@@ -159,6 +159,7 @@ Progress notes for **Sunken Vault**, a text-based dungeon crawler built as a Vis
 
 - `Dungeon::~Dungeon()` and the deleted copy constructor and copy assignment.
 - `Game::confirmQuit`, replaced by `Game::leaveRun`.
+- `Enemy::getTrait`, which nothing called.
 
 ### Tested
 
