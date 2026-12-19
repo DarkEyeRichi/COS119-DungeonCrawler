@@ -2,6 +2,7 @@
 
 #include "Difficulty.h"
 #include "Dungeon.h"
+#include "Ending.h"
 #include "Enemy.h"
 #include "Player.h"
 #include "Room.h"
@@ -73,9 +74,9 @@ private:
 
     // --- End of a run ---
 
-    // Shows the score and the run summary and updates the score board.
-    // Used after a win and after a defeat.
-    void finishRun(const Player& player, const Dungeon& dungeon, bool won);
+    // Shows the last scene, the score and the run summary, and updates the
+    // score board. Used after a win and after a defeat.
+    void finishRun(const Player& player, const Dungeon& dungeon, Ending ending);
 
     // The bonus for winning in few moves. It is 0 after a defeat.
     // bonusPerMove comes from the difficulty of the run.
@@ -84,9 +85,9 @@ private:
     // Lists the treasure the player ended the run with and the total score.
     void showScore(const Player& player, int speedBonus, int bonusPerMove, bool won) const;
 
-    // The background and difficulty, rooms explored, enemies beaten, moves
-    // taken and journal pages found.
-    void showRunSummary(const Player& player, const Dungeon& dungeon) const;
+    // The ending, the background and difficulty, rooms explored, enemies
+    // beaten, moves taken and journal pages found.
+    void showRunSummary(const Player& player, const Dungeon& dungeon, Ending ending) const;
 
     // Puts a finished run on the score board if it is good enough, saves the
     // board and tells the player what place it got.

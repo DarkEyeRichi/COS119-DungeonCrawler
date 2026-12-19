@@ -144,7 +144,8 @@ void Game::showHowToPlay() const
     std::cout << "  are down to luck. Use Pick up items to take them.\n";
     std::cout << "- Use item lets you drink a potion to recover health, even during a fight.\n";
     std::cout << "- If your health reaches 0, the run is over.\n";
-    std::cout << "- Find the " << CROWN_NAME << " at the bottom of the vault to win.\n";
+    std::cout << "- Find the " << CROWN_NAME << " at the bottom of the vault to win. A run can end in\n";
+    std::cout << "  more than one way. Finding every journal page gives you a choice at the end.\n";
     std::cout << "- Treasure you are carrying when the run ends is added up as your score.\n";
     std::cout << "- Winning in fewer than 25 moves adds a speed bonus. The end of a run also\n";
     std::cout << "  shows a summary. The five best runs are kept under Top scores on the main\n";
@@ -240,17 +241,16 @@ void Game::playRun(Player& player, Dungeon& dungeon, bool fromSave)
 
         if (won || !player.isAlive())
         {
+            Ending ending = Ending::Fallen;
+
             if (won)
             {
-                std::cout << "\n*** You lift the " << CROWN_NAME << " out of the black water. ***\n";
-                std::cout << "The vault is yours, " << player.getName() << ". You win!\n";
-            }
-            else
-            {
-                std::cout << "\nYou have fallen in the Sunken Vault. Game over.\n";
+                // A player who knows the whole story decides here what
+                // happens to the crown.
+                ending = EndingScene::chooseWinEnding(player);
             }
 
-            finishRun(player, dungeon, won);
+            finishRun(player, dungeon, ending);
 
             if (fromSave)
             {
@@ -381,14 +381,19 @@ Difficulty Game::chooseDifficulty() const
     return levels[choice - 1];
 }
 
-void Game::finishRun(const Player& player, const Dungeon& dungeon, bool won)
+void Game::finishRun(const Player& player, const Dungeon& dungeon, Ending ending)
 {
+    // Every ending except falling in the vault is a win.
+    bool won = (ending != Ending::Fallen);
+
+    EndingScene::show(ending, player);
+
     // The dungeon remembers the difficulty it was built with.
     int bonusPerMove = dungeon.getDifficulty().bonusPerMove;
     int speedBonus = getSpeedBonus(player, bonusPerMove, won);
 
     showScore(player, speedBonus, bonusPerMove, won);
-    showRunSummary(player, dungeon);
+    showRunSummary(player, dungeon, ending);
     recordScore(player, dungeon, player.getTreasureValue() + speedBonus, won);
 }
 
@@ -436,9 +441,10 @@ void Game::showScore(const Player& player, int speedBonus, int bonusPerMove, boo
     std::cout << "Total: " << (treasure + speedBonus) << " gold\n";
 }
 
-void Game::showRunSummary(const Player& player, const Dungeon& dungeon) const
+void Game::showRunSummary(const Player& player, const Dungeon& dungeon, Ending ending) const
 {
     std::cout << "\n--- Run summary ---\n";
+    std::cout << "Ending: " << EndingScene::getTitle(ending) << "\n";
     std::cout << "Background: " << player.getBackgroundName() << "\n";
     std::cout << "Difficulty: " << dungeon.getDifficulty().name << "\n";
     std::cout << "Rooms explored: " << dungeon.countVisitedRooms() << " of " << dungeon.countRooms() << "\n";

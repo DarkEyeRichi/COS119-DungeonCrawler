@@ -165,6 +165,6 @@ void ScoreBoard::print() const
 
         std::cout << (i + 1) << ". " << entry.score << " gold - " << entry.playerName
                   << " the " << entry.background << ", " << entry.difficulty << ", "
-                  << (entry.won ? "took the crown" : "fell in the vault") << "\n";
+                  << (entry.won ? "made it out" : "fell in the vault") << "\n";
     }
 }
