@@ -22,6 +22,17 @@ The game could be played from start to finish, but six things were still missing
 5. **Use item listed things that cannot be used.**
 6. **The name of the Vault Crown was typed in two files.**
 
+### Instructor feedback I applied
+
+The feedback on Milestone 3 told me what to prioritize in the final milestone.
+
+| Feedback | What I did | Issue |
+|---|---|---|
+| Save and load | A run can be saved from the quit menu and continued from the main menu. | #6 |
+| Persistent high scores | The five best runs are kept in a file and read back when the game starts. | #41 |
+| The remaining cleanup I had already identified | The crown name is in one constant, the enemies are held in `unique_ptr`, Use item only lists potions, and a function that nothing called was removed. | #36, #44, #42, #47 |
+| Make the workflow show the same care as the application | Every change this week started as an Issue on the board, was committed on `dev`, and reached `main` through a pull request. Ideas for later are in the Backlog and not mixed in with the finished work. | #41 to #51 |
+
 ### What I planned at the end of Week 3
 
 My Week 3 stand-up listed what I wanted to do next. This is what happened to each thing.
@@ -145,6 +156,7 @@ The choice only appears for a player who has read the whole journal, because the
 | The ending text is in `EndingScene`, in its own file. | `finishRun` takes an `Ending` and not a `bool`, so the win and the defeat still share one function. | #43 |
 | `Game` has a `ScoreBoard` object in place of `m_bestScore` and `m_hasBestScore`. | Sorting, limiting, reading and writing the scores is its own job, so it has its own class. | #41 |
 | The name "Vault Crown" is in one constant, `CROWN_NAME` in `Dungeon.h`. | It was typed in `Dungeon.cpp` and again in the win check in `Game.cpp`. If one had changed and not the other, the game could not be won. | #36 |
+| `Enemy::getTrait()` was removed. | Nothing called it. The enemy applies its own trait in its own functions, and `Combat` only asks for the trait description. I found it by checking every function in the headers for a caller. | #47 |
 
 The project went from 29 source files to 37. The new ones are `ScoreBoard`, `SaveFile`, `SaveFormat` and `Ending`, each with a `.h` and a `.cpp` file. `Game.cpp` is 910 lines, up from 740, because it has the two new menus and the Continue choice. Its longest function is 48 lines.
 
@@ -195,6 +207,7 @@ The full results are in `docs/validation/milestone4-testing.md`. In short, on th
 | Bad input on every prompt | 13 prompts. Every bad entry was rejected and the prompt was asked again. |
 | Every menu choice, both ways of quitting, and input closing | All behaved as expected, and the program always ended with exit code 0. |
 | Bugs fixed in earlier weeks | Still fixed. |
+| After the last cleanup (#47) | 36 more full runs and the menu, save and bad-input checks, all passed. |
 
 ## Screenshots
 
@@ -210,7 +223,7 @@ The full results are in `docs/validation/milestone4-testing.md`. In short, on th
 
 ## What I would do next
 
-These are not needed for the final version, so they are not on the board as required work.
+These are not needed for the final version. They are Issues #48 to #51 in the Backlog on the project board, apart from the finished work in Done.
 
 - More than one save slot, and saving without leaving the run.
 - A second floor with new rooms and enemies.

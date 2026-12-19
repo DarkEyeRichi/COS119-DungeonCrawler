@@ -1,6 +1,6 @@
 # Milestone 4 - Testing Notes
 
-**Builds tested:** Debug | x64, built on 2026-12-16 (Runs 1 to 4) and the final build on 2026-12-18 (Runs 5 to 11).
+**Builds tested:** Debug | x64, built on 2026-12-16 (Runs 1 to 4) and the final build on 2026-12-18 (Runs 5 to 12).
 **Result:** both compiled with 0 errors and 0 warnings.
 
 **How it was tested:** scripted play-throughs. The script reads each prompt and answers it, so a fight can take any number of turns. Every run used a folder with no score file in it unless the test says something else.
@@ -207,6 +207,19 @@ Rules from earlier weeks, checked again:
 | A number followed by letters, like `2abc`, is never read as the number. | Pass, at every prompt in Run 10. |
 | Text at a number prompt is rejected and cannot trap the program in a loop. | Pass, at every prompt in Run 10. |
 | A potion is not used up when the player is at full health. | Pass. The game says so and the potion is still in the inventory. |
+
+## Run 12 - After removing the unused function (#47)
+
+`Enemy::getTrait` was removed after the runs above, so the build was tested again. It compiled with 0 errors and 0 warnings.
+
+| Test | Result |
+|---|---|
+| 12 full runs on each difficulty, 36 in all | 36 wins, all with exit code 0. |
+| Enemy traits during those runs | Armor, healing bites, misses and critical hits all still showed up in the fights. |
+| A defeat on each difficulty | "Game over" and the ending Lost to the Vault, exit code 0. |
+| Save, close the program and continue after every step, on each difficulty | Won all three with 13 of 13 rooms, 4 of 4 enemies and 18 moves. |
+| Bad input from Run 10 at every prompt but the crown choice | All rejected and asked again. |
+| Every check from Run 11 | Pass. |
 
 ## What was not tested
 
